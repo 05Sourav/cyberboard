@@ -96,7 +96,7 @@ LEVELS = [
     ("Manager / Director", r"\b(manager|director|lead)\b"),
     ("Principal / Staff", r"\b(principal|staff|distinguished|architect|fellow)\b"),
     ("Senior", r"\b(senior|sr\.?|iii|iv|v)\b"),
-    ("Entry / Intern", r"\b(intern|internship|junior|jr\.?|graduate|associate|entry|apprentice|trainee|i)\b"),
+    ("Entry / Intern", r"\b(intern|internship|junior|jr\.?|graduate|associate|entry|apprentice|trainee|new grads?|early[- ]career|i)\b"),
 ]
 
 

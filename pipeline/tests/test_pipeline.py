@@ -171,3 +171,11 @@ def test_regional_european_mapping():
     assert "United Kingdom" in res["countries"]
     assert "Germany" in res["countries"]
     assert "France" in res["countries"]
+
+
+def test_level_for_early_career_and_precedence():
+    assert level_for("Security Engineer, New Grad") == "Entry / Intern"
+    assert level_for("Early Career Security Analyst") == "Entry / Intern"
+    assert level_for("Early-Career Security Analyst") == "Entry / Intern"
+    assert level_for("Security Engineer - New Grads") == "Entry / Intern"
+    assert level_for("Senior Associate, Corporate Security") == "Senior"
