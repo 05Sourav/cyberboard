@@ -97,7 +97,7 @@ export function FilterSidebar({ filters, counts = {}, onChange, onReset }: Filte
         <div className="font-mono uppercase text-[11px] font-semibold tracking-wider text-[#58697A] mb-3">
           Role Type
         </div>
-        <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+        <div className="space-y-2">
           {ALL_CATEGORIES.map((cat) => {
             const checked = filters.category.includes(cat)
             return (

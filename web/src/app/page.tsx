@@ -243,7 +243,7 @@ function JobsBoard() {
       <section className="w-full">
         <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
           {/* Desktop Filter Sidebar */}
-          <div className="hidden lg:block sticky top-20">
+          <div className="hidden lg:block sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain filter-sidebar-scroll pr-1">
             <FilterSidebar
               filters={filters}
               counts={counts}
