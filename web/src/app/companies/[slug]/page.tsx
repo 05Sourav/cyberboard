@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createServerClient } from '@/lib/supabase'
 import { JobCard } from '@/components/JobCard'
-import { companyInitials, dedupeJobs } from '@/lib/utils'
+import { CompanyLogo } from '@/components/CompanyLogo'
+import { dedupeJobs } from '@/lib/utils'
 import { Job } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -62,8 +63,6 @@ export default async function CompanyPage({ params }: Props) {
     companies: company,
   })))
 
-  const initials = companyInitials(company.name)
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-col w-full">
       <div className="mb-6">
@@ -75,9 +74,12 @@ export default async function CompanyPage({ params }: Props) {
       {/* Company Header Card */}
       <div className="bg-white border border-[#D8E0E6] rounded-xl p-6 sm:p-8 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-xs">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-xl bg-[#1E293B] flex items-center justify-center text-white font-mono font-bold text-[18px]">
-            {initials}
-          </div>
+          <CompanyLogo
+            name={company.name}
+            slug={company.slug}
+            domain={company.domain}
+            size="lg"
+          />
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-[26px] font-bold text-[#0F1F2A]">{company.name}</h1>

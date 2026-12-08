@@ -1,8 +1,9 @@
 import React from 'react'
 import Link from 'next/link'
 import { Job } from '@/lib/types'
-import { companyInitials, formatSalary, timeAgo, isNew } from '@/lib/utils'
+import { formatSalary, timeAgo, isNew } from '@/lib/utils'
 import { LAUNCH_DATE } from '@/config/site'
+import { CompanyLogo } from '@/components/CompanyLogo'
 
 interface JobCardProps {
   job: Job
@@ -19,7 +20,6 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
     job.salary_text
   )
   const isJobNew = isNew(job.first_seen, LAUNCH_DATE, job.companies?.created_at)
-  const initials = companyInitials(job.companies?.name || 'CB')
 
   // Container styling based on promotion tier
   let containerClasses =
@@ -38,14 +38,14 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
   return (
     <div className={containerClasses}>
       <div className="flex items-start md:items-center gap-3.5 min-w-0 flex-1">
-        {/* Monogram tile */}
-        <div
-          className={`w-10 h-10 rounded-[6px] flex items-center justify-center shrink-0 font-mono font-bold text-[13px] ${
-            isSuperFeatured ? 'bg-[#13212B] text-white' : 'bg-[#1E293B] text-white'
-          }`}
-        >
-          {initials}
-        </div>
+        {/* Company logo */}
+        <CompanyLogo
+          name={job.companies?.name || 'CB'}
+          slug={job.companies?.slug}
+          domain={job.companies?.domain}
+          size="md"
+          featured={Boolean(isSuperFeatured)}
+        />
 
         <div className="min-w-0 flex-1">
           {/* Job title & link */}
