@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sortMostRecentJobs } from './utils.ts'
+import { sortMostRecentJobs, shouldLogApplyClick } from './utils.ts'
 import type { Job } from './types.ts'
 
 function makeJob(id: string, companyId: string, timestamp: string): Job {
@@ -98,4 +98,34 @@ test('sortMostRecentJobs: 5-minute tie window groups nearby timestamps and respe
   )
   assert.equal(run1[run1.length - 1].id, 'old', 'Job outside 5-minute window must sort after newer bucket')
   assert.ok(run1.slice(0, 3).some((j) => j.company_id !== 'comp-a'), 'Round-robin mixes companies within 5-min bucket')
+})
+
+test('shouldLogApplyClick: logs normal Chrome UA, skips Googlebot, missing UA, and prefetch', () => {
+  const chromeHeaders = new Headers({
+    'user-agent':
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  })
+  assert.equal(shouldLogApplyClick(chromeHeaders), true)
+
+  const googlebotHeaders = new Headers({
+    'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+  })
+  assert.equal(shouldLogApplyClick(googlebotHeaders), false)
+
+  const missingUaHeaders = new Headers()
+  assert.equal(shouldLogApplyClick(missingUaHeaders), false)
+
+  const prefetchHeaders = new Headers({
+    'user-agent':
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    'sec-purpose': 'prefetch',
+  })
+  assert.equal(shouldLogApplyClick(prefetchHeaders), false)
+
+  const purposePrefetchHeaders = new Headers({
+    'user-agent':
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    purpose: 'prefetch',
+  })
+  assert.equal(shouldLogApplyClick(purposePrefetchHeaders), false)
 })

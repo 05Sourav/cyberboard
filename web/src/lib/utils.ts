@@ -275,3 +275,25 @@ export function dedupeJobs<
   return result
 }
 
+const BOT_UA_RE =
+  /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|linkedinbot|slackbot|discordbot|whatsapp|curl|python-requests|headless/i
+
+/**
+ * Determine whether an incoming /go/[jobId] request should be logged as an apply_click.
+ * Skips missing/bot user-agents and prefetch requests while still allowing the redirect.
+ */
+export function shouldLogApplyClick(headers: { get(name: string): string | null }): boolean {
+  const ua = (headers.get('user-agent') || '').trim()
+  if (!ua || BOT_UA_RE.test(ua)) {
+    return false
+  }
+
+  const secPurpose = (headers.get('sec-purpose') || '').toLowerCase()
+  const purpose = (headers.get('purpose') || '').toLowerCase()
+  if (secPurpose.includes('prefetch') || purpose.includes('prefetch')) {
+    return false
+  }
+
+  return true
+}
+

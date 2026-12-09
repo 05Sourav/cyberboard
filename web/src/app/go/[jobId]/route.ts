@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient, isSupabaseConfigured } from '@/lib/supabase'
+import { shouldLogApplyClick } from '@/lib/utils'
 
 export async function GET(
   request: NextRequest,
@@ -21,15 +22,17 @@ export async function GET(
       if (job) {
         applyUrl = job.apply_url
 
-        // Log apply click event asynchronously
-        try {
-          await supabase.from('events').insert({
-            kind: 'apply_click',
-            job_id: job.id,
-            country: request.headers.get('x-vercel-ip-country') || request.headers.get('cf-ipcountry') || null,
-          })
-        } catch {
-          // Non-blocking telemetry
+        // Log apply click event asynchronously (skip bots, missing UA, and prefetch)
+        if (shouldLogApplyClick(request.headers)) {
+          try {
+            await supabase.from('events').insert({
+              kind: 'apply_click',
+              job_id: job.id,
+              country: request.headers.get('x-vercel-ip-country') || request.headers.get('cf-ipcountry') || null,
+            })
+          } catch {
+            // Non-blocking telemetry
+          }
         }
       }
     } catch (e) {
