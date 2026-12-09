@@ -179,3 +179,29 @@ def test_level_for_early_career_and_precedence():
     assert level_for("Early-Career Security Analyst") == "Entry / Intern"
     assert level_for("Security Engineer - New Grads") == "Entry / Intern"
     assert level_for("Senior Associate, Corporate Security") == "Senior"
+
+
+def test_category_for_audit_fixes_and_unchanged():
+    # Binance DevOps / Zero-Trust bug -> Security Engineering (not GRC)
+    assert (
+        category_for("DevOps Engineer - Endpoint Security / Zero-Trust Platform Operations Engineer (DACS), Fully Remote", "")
+        == "Security Engineering"
+    )
+    # Department must not override title
+    assert category_for("Security Engineer", "Quality & Security & Compliance") == "Security Engineering"
+    assert category_for("Senior Security Detection Engineer", "DivisionHex / Penetration Testing") == "SOC & Incident Response"
+    assert category_for("Senior Manager, Identity and Access Management", "Cybersecurity") == "Identity & Access"
+    # Technical engineering roles with generic "Risk" stay Security Engineering
+    assert category_for("Senior Security Engineer – Security Risk Engineering", "") == "Security Engineering"
+    assert category_for("Insider Risk Security Engineer", "") == "Security Engineering"
+    # Ops / PM / TPM / IC Lead roles must not be forced into Leadership
+    assert category_for("Manager, Security Operations", "") == "SOC & Incident Response"
+    assert category_for("Technical Program Manager, Security", "") == "Other Security"
+    assert category_for("Tech Lead, Product Security Software Engineer", "Technology") == "Application Security"
+    # Must NOT change: true GRC, true Leadership, true Threat Intel
+    assert category_for("Senior GRC Engineer", "") == "GRC & Compliance"
+    assert category_for("Senior Security Analyst, Security Risk Management", "All Departments") == "GRC & Compliance"
+    assert category_for("Chief Information Security Officer", "Executive") == "Leadership"
+    assert category_for("Director, Security Engineering", "") == "Leadership"
+    # Department fallback still works when title alone has no category keyword
+    assert category_for("Senior Specialist", "Cloud Security") == "Cloud Security"

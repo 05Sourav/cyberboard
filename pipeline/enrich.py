@@ -2,7 +2,7 @@
 Deterministic pure functions without network calls.
 """
 import re
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any, Tuple, Optional
 
 
 COUNTRIES = {
@@ -44,9 +44,9 @@ US_STATES_REGEX = re.compile(
 )
 
 CATEGORIES = [
-    # 1. Leadership: CISO, VP, Director, Head of, Lead, Security Manager
+    # 1. Leadership: CISO, VP, Director, Head of, Security/Team Management (excluding PM/TPM/Project/CS Manager, Tech Lead, and Ops/IAM/Vuln Managers)
     ("Leadership", re.compile(
-        r"\b(ciso|chief information security|chief security|head of (security|infosec|trust|cyber)|vp of (security|infosec|cyber)|vice president.*security|director.*security|security.*director|security (?!operations )manager|(?<!operations )manager.*security|lead.*security)\b",
+        r"\b(ciso|chief information security|chief security|head of (security|infosec|trust|cyber)|vp of (security|infosec|cyber)|vice president.*security|director.*security|security.*director|security (?!operations )manager|(?<!program )(?<!product )(?<!project )(?<!customer success )(?<!operations )\bmanager\b(?!,?\s*(?:senior )?security operations)(?!,?\s*vulnerability management)(?!,?\s*identity).*security|(?:team )?\blead\b,?\s*(?:corporate |information |cyber |data )?security(?!\s*(?:software )?engineer))\b",
         re.I
     )),
     # 2. Offensive Security: Pentest, Red Team, Exploit, Ethical Hacker, Bug Bounty
@@ -74,9 +74,10 @@ CATEGORIES = [
         r"\b(threat intel\w*|threat|security research\w*|vulnerability research\w*|intel|malware|reverse engineer\w*|cti|security scientist)\b",
         re.I
     )),
-    # 7. GRC & Compliance: Compliance, GRC, Risk, Audit, FedRAMP, Trust, Assurance
+    # 7. GRC & Compliance: Strong GRC terms (GRC, Compliance, Risk Management, Audit, Governance, Privacy, ISO 27001, SOC 2, FedRAMP, Regulatory)
+    # Excludes "zero-trust"/"zero trust" and "trust platform" so technical platform/engineering roles don't misclassify as GRC.
     ("GRC & Compliance", re.compile(
-        r"\b(grc|compliance|risk|audit\w*|governance|privacy|policy|iso 27001|soc 2|fedramp|regulatory|trust|assurance)\b",
+        r"\b(grc|compliance|risk management|audit\w*|governance|privacy|iso 27001|soc 2|fedramp|regulatory|(?<!zero[- ])trust(?!\s+platform))\b",
         re.I
     )),
     # 8. SOC & Incident Response: Security Operations, SecOps, Detection, EDR, Incident, Vulnerability Management, SIRT, Analyst
@@ -84,9 +85,14 @@ CATEGORIES = [
         r"\b(security operations|secops|detection|edr|incident|vulnerability management|vulnerability|sirt|soc(?! 2\b)|blue team|csirt|dfir|forensic\w*|threat hunt\w*|mdr|security analyst|defensive security|information security analyst|cyber defense)\b",
         re.I
     )),
-    # 9. Security Engineering: Platform, Infrastructure, Architect, Consultant, Professional Services, Systems, Software Engineer - Security
+    # 9. Security Engineering: DevOps, Platform, Infrastructure, Architect, Consultant, Professional Services, Systems, Software Engineer/Developer - Security
     ("Security Engineering", re.compile(
-        r"\b(security engineer\w*|security architect\w*|network security|endpoint|cryptograph\w*|detection engineer\w*|platform|infrastructure|architect|consultant|professional services|solutions architect|sales engineer|technical account manager|customer success engineer|software engineer.*security|security.*software engineer|engineer.*security|security.*engineer|systems engineer.*security|security automation|security tool\w*|security specialist|advisor)\b",
+        r"\b(security engineer\w*|security architect\w*|network security|endpoint|cryptograph\w*|detection engineer\w*|devops|platform|infrastructure|architect|consultant|professional services|solutions architect|sales engineer|technical account manager|customer success engineer|software engineer.*security|security.*software engineer|software developer.*security|security.*software developer|engineer.*security|security.*engineer|systems engineer.*security|security automation|security tool\w*|security specialist|advisor)\b",
+        re.I
+    )),
+    # 10. GRC & Compliance (weak/generic fallback terms that should not override technical engineering roles)
+    ("GRC & Compliance", re.compile(
+        r"\b(risk|policy|assurance)\b",
         re.I
     )),
 ]
@@ -152,12 +158,18 @@ def worldwide_flags(location: str, mode: str, countries_found: List[str]) -> Tup
     return is_worldwide, is_probably_worldwide
 
 
-def category_for(title: str, department: str = "") -> str:
-    text = f"{title or ''} {department or ''}"
+def _match_category(text: str) -> Optional[str]:
+    if not text:
+        return None
     for name, regex in CATEGORIES:
         if regex.search(text):
             return name
-    return "Other Security"
+    return None
+
+
+def category_for(title: str, department: str = "") -> str:
+    """Assign category from title first; only fall back to department if title has no match."""
+    return _match_category(title or "") or _match_category(department or "") or "Other Security"
 
 
 def level_for(title: str) -> str:
