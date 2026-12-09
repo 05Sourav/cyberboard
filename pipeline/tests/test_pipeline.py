@@ -104,11 +104,21 @@ def test_audit_tightened_must_keep():
         ("Technical Account Manager, Security", ""),
         ("Threat Intelligence Engineer", ""),
         ("Cloud Safety & Security Engineer", ""),
+        ("Director, Sales Engineering", "Security"),
+        ("Sales Engineering Manager", "Security"),
+        ("Director, Solutions Architecture", "Security"),
     ]
     for title, dept in must_keep:
         matched, kw = is_security(title, dept)
         assert matched, f"Expected '{title}' to be kept, but was excluded."
         assert kw is not None
+
+    # Verify technical sales-engineering leaders are never blocked by EXCLUDE_PATTERNS even without dept
+    for title in ("Director, Sales Engineering", "Sales Engineering Manager", "Director, Solutions Architecture"):
+        _, _, reason = is_security(title, "", explain=True)
+        assert reason is None or not reason.startswith("Excluded by pattern:"), (
+            f"Expected '{title}' not to hit exclusion patterns, got: {reason}"
+        )
 
 
 # ==============================================================================

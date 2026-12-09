@@ -97,7 +97,7 @@ EXCLUDE_PATTERNS = [
 
 # Technical customer-facing roles specifically preserved at security companies
 KEEP_SALES_TECH_ROLES = re.compile(
-    r"\b(sales engineer|solutions architect|customer success engineer|technical account manager)\b",
+    r"\b(sales engineer\w*|solutions architect\w*|customer success engineer\w*|technical account manager\w*)\b",
     re.IGNORECASE
 )
 
