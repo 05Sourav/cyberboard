@@ -203,5 +203,13 @@ def test_category_for_audit_fixes_and_unchanged():
     assert category_for("Senior Security Analyst, Security Risk Management", "All Departments") == "GRC & Compliance"
     assert category_for("Chief Information Security Officer", "Executive") == "Leadership"
     assert category_for("Director, Security Engineering", "") == "Leadership"
+    # Advisory / consulting without technical keywords -> GRC & Compliance; with technical keywords -> technical category
+    assert category_for("Cyber Risk Advisory Senior Consultant", "DivisionHex / Penetration Testing") == "GRC & Compliance"
+    assert category_for("Senior Consultant, Cyber Resiliency Advisory", "DivisionHex / Penetration Testing") == "GRC & Compliance"
+    assert category_for("Senior Penetration Testing Consultant", "") == "Offensive Security"
+    # AI Manipulation Detection -> Other Security (not SOC & Incident Response)
+    assert category_for("Data Scientist – Computer Vision / AI Manipulation Detection (Risk AI)", "") == "Other Security"
+    # Global Leader stays Leadership
+    assert category_for("Global Leader, Customer Engineering, Google Cloud Security", "") == "Leadership"
     # Department fallback still works when title alone has no category keyword
     assert category_for("Senior Specialist", "Cloud Security") == "Cloud Security"

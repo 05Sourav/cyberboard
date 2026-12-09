@@ -46,7 +46,7 @@ US_STATES_REGEX = re.compile(
 CATEGORIES = [
     # 1. Leadership: CISO, VP, Director, Head of, Security/Team Management (excluding PM/TPM/Project/CS Manager, Tech Lead, and Ops/IAM/Vuln Managers)
     ("Leadership", re.compile(
-        r"\b(ciso|chief information security|chief security|head of (security|infosec|trust|cyber)|vp of (security|infosec|cyber)|vice president.*security|director.*security|security.*director|security (?!operations )manager|(?<!program )(?<!product )(?<!project )(?<!customer success )(?<!operations )\bmanager\b(?!,?\s*(?:senior )?security operations)(?!,?\s*vulnerability management)(?!,?\s*identity).*security|(?:team )?\blead\b,?\s*(?:corporate |information |cyber |data )?security(?!\s*(?:software )?engineer))\b",
+        r"\b(ciso|chief information security|chief security|head of (security|infosec|trust|cyber)|vp of (security|infosec|cyber)|vice president.*security|director.*security|security.*director|security (?!operations )manager|(?<!program )(?<!product )(?<!project )(?<!customer success )(?<!operations )\bmanager\b(?!,?\s*(?:senior )?security operations)(?!,?\s*vulnerability management)(?!,?\s*identity).*security|(?:team )?\blead\b,?\s*(?:corporate |information |cyber |data )?security(?!\s*(?:software )?engineer)|\bglobal leader\b.*security)\b",
         re.I
     )),
     # 2. Offensive Security: Pentest, Red Team, Exploit, Ethical Hacker, Bug Bounty
@@ -82,17 +82,17 @@ CATEGORIES = [
     )),
     # 8. SOC & Incident Response: Security Operations, SecOps, Detection, EDR, Incident, Vulnerability Management, SIRT, Analyst
     ("SOC & Incident Response", re.compile(
-        r"\b(security operations|secops|detection|edr|incident|vulnerability management|vulnerability|sirt|soc(?! 2\b)|blue team|csirt|dfir|forensic\w*|threat hunt\w*|mdr|security analyst|defensive security|information security analyst|cyber defense)\b",
+        r"\b(security operations|secops|(?<!manipulation )(?<!object )(?<!fraud )detection|edr|incident|vulnerability management|vulnerability|sirt|soc(?! 2\b)|blue team|csirt|dfir|forensic\w*|threat hunt\w*|mdr|security analyst|defensive security|information security analyst|cyber defense)\b",
         re.I
     )),
-    # 9. Security Engineering: DevOps, Platform, Infrastructure, Architect, Consultant, Professional Services, Systems, Software Engineer/Developer - Security
+    # 9. Security Engineering: DevOps, Platform, Infrastructure, Architect, Systems, Software Engineer/Developer - Security
     ("Security Engineering", re.compile(
-        r"\b(security engineer\w*|security architect\w*|network security|endpoint|cryptograph\w*|detection engineer\w*|devops|platform|infrastructure|architect|consultant|professional services|solutions architect|sales engineer|technical account manager|customer success engineer|software engineer.*security|security.*software engineer|software developer.*security|security.*software developer|engineer.*security|security.*engineer|systems engineer.*security|security automation|security tool\w*|security specialist|advisor)\b",
+        r"\b(security engineer\w*|security architect\w*|network security|endpoint|cryptograph\w*|detection engineer\w*|devops|platform|infrastructure|architect|solutions architect|sales engineer|technical account manager|customer success engineer|software engineer.*security|security.*software engineer|software developer.*security|security.*software developer|engineer.*security|security.*engineer|systems engineer.*security|security automation|security tool\w*|security specialist)\b",
         re.I
     )),
-    # 10. GRC & Compliance (weak/generic fallback terms that should not override technical engineering roles)
+    # 10. GRC & Compliance (advisory/consulting & weak/generic fallback terms that should not override technical engineering roles)
     ("GRC & Compliance", re.compile(
-        r"\b(risk|policy|assurance)\b",
+        r"\b(advisory|consultant|advisor|risk(?! ai\b)|policy|assurance)\b",
         re.I
     )),
 ]
