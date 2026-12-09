@@ -85,9 +85,9 @@ CATEGORIES = [
         r"\b(security operations|secops|(?<!manipulation )(?<!object )(?<!fraud )detection|edr|incident|vulnerability management|vulnerability|sirt|soc(?! 2\b)|blue team|csirt|dfir|forensic\w*|threat hunt\w*|mdr|security analyst|defensive security|information security analyst|cyber defense)\b",
         re.I
     )),
-    # 9. Security Engineering: DevOps, Platform, Infrastructure, Architect, Systems, Software Engineer/Developer - Security
+    # 9. Security Engineering: DevOps, Platform, Infrastructure, Architect, Professional Services, Systems, Software Engineer/Developer - Security
     ("Security Engineering", re.compile(
-        r"\b(security engineer\w*|security architect\w*|network security|endpoint|cryptograph\w*|detection engineer\w*|devops|platform|infrastructure|architect|solutions architect|sales engineer|technical account manager|customer success engineer|software engineer.*security|security.*software engineer|software developer.*security|security.*software developer|engineer.*security|security.*engineer|systems engineer.*security|security automation|security tool\w*|security specialist)\b",
+        r"\b(security engineer\w*|security architect\w*|network security|endpoint|cryptograph\w*|detection engineer\w*|devops|platform|infrastructure|architect|professional services|solutions architect|sales engineer|technical account manager|customer success engineer|software engineer.*security|security.*software engineer|software developer.*security|security.*software developer|engineer.*security|security.*engineer|systems engineer.*security|security automation|security tool\w*|security specialist)\b",
         re.I
     )),
     # 10. GRC & Compliance (advisory/consulting & weak/generic fallback terms that should not override technical engineering roles)

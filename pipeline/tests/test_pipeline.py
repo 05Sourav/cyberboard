@@ -74,6 +74,13 @@ def test_audit_tightened_must_exclude():
         ("Executive Protection Specialist", ""),
         ("Health and Safety Manager", ""),
         ("EHS Security Lead", ""),
+        ("Sales Specialist - Security", ""),
+        ("Enterprise Security Sales Specialist", ""),
+        ("Director, Enterprise Security Sales", ""),
+        ("Director of Sales - Security", ""),
+        ("Chief of Staff - Office of the Chief Security Sales Officer", ""),
+        ("Customer Success Manager, National Security", "Go-To-Market"),
+        ("Director - Computer Systems Validation", "Quality & Security & Compliance"),
     ]
     for title, dept in must_exclude:
         matched, _ = is_security(title, dept)
@@ -90,6 +97,11 @@ def test_audit_tightened_must_keep():
         ("Incident Response Engineer", ""),
         ("Senior Software Engineer Identity & Access Management", ""),
         ("Security Sales Engineer", ""),
+        ("Principal Specialist Sales Engineer, Data Security", ""),
+        ("Security Engineer (Pre-Sales) DFW Area", ""),
+        ("Customer Success Engineer, Security", ""),
+        ("Solutions Architect, Cloud Security", ""),
+        ("Technical Account Manager, Security", ""),
         ("Threat Intelligence Engineer", ""),
         ("Cloud Safety & Security Engineer", ""),
     ]
@@ -207,6 +219,8 @@ def test_category_for_audit_fixes_and_unchanged():
     assert category_for("Cyber Risk Advisory Senior Consultant", "DivisionHex / Penetration Testing") == "GRC & Compliance"
     assert category_for("Senior Consultant, Cyber Resiliency Advisory", "DivisionHex / Penetration Testing") == "GRC & Compliance"
     assert category_for("Senior Penetration Testing Consultant", "") == "Offensive Security"
+    assert category_for("Professional Services Consultant - AI Security", "") == "Security Engineering"
+    assert category_for("Senior Professional Services Consultant - AI Security", "") == "Security Engineering"
     # AI Manipulation Detection -> Other Security (not SOC & Incident Response)
     assert category_for("Data Scientist – Computer Vision / AI Manipulation Detection (Risk AI)", "") == "Other Security"
     # Global Leader stays Leadership

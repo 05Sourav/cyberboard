@@ -64,6 +64,14 @@ EXCLUDE_PATTERNS = [
     r"\bpartner manager\b",
     r"\bchannel manager\b",
     r"\bchannel (manager|account|sales|director|partner manager)\b",
+    r"\bsales specialist\b",
+    r"\benterprise security sales\b",
+    r"\bdirector\b.*\bsales\b",
+    r"\bchief of staff\b.*\bsales\b",
+    r"\bcustomer success manager\b",
+
+    # GxP / Pharma validation (non-cybersecurity QA)
+    r"\bcomputer systems validation\b",
 
     # Design / creative
     r"\bproduct design(er)?\b",
