@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sortMostRecentJobs, shouldLogApplyClick } from './utils.ts'
+import { sortMostRecentJobs, shouldLogApplyClick, computeBoardStats } from './utils.ts'
 import type { Job } from './types.ts'
 
 function makeJob(id: string, companyId: string, timestamp: string): Job {
@@ -128,4 +128,20 @@ test('shouldLogApplyClick: logs normal Chrome UA, skips Googlebot, missing UA, a
     purpose: 'prefetch',
   })
   assert.equal(shouldLogApplyClick(purposePrefetchHeaders), false)
+})
+
+test('computeBoardStats: returns deduped active job count, distinct companies, and country counts', () => {
+  const ts = '2026-11-22T15:39:58Z'
+  const jobs: Job[] = [
+    makeJob('1', 'comp-a', ts),
+    { ...makeJob('2', 'comp-a', ts), id: '2', title: 'Role 1', location: 'Remote' }, // duplicate of '1' (same company + title + location)
+    { ...makeJob('3', 'comp-b', ts), countries: ['Canada'] },
+  ]
+  // Align job '1' title with '2' so they collapse
+  jobs[0].title = 'Role 1'
+
+  const stats = computeBoardStats(jobs)
+  assert.equal(stats.total, 2, 'Total must equal deduped card count (2), not raw row count (3)')
+  assert.equal(stats.companyCount, 2, 'Distinct company count must be 2')
+  assert.deepEqual(stats.countryCounts, { 'United States': 1, Canada: 1 })
 })

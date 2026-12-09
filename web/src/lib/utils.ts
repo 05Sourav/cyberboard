@@ -297,3 +297,46 @@ export function shouldLogApplyClick(headers: { get(name: string): string | null 
   return true
 }
 
+export interface BoardStats<T> {
+  jobs: T[]
+  total: number
+  companyCount: number
+  countryCounts: Record<string, number>
+}
+
+/**
+ * Single shared definition of active board counts across Home, /api/jobs, and /employers:
+ * dedupes active job listings and derives total roles, distinct companies, and country counts.
+ */
+export function computeBoardStats<
+  T extends {
+    title: string
+    location?: string | null
+    countries?: string[]
+    companies?: { id?: string; name?: string; slug?: string } | null
+    company_id?: string
+    company?: string
+  }
+>(rawJobs: T[]): BoardStats<T> {
+  const deduped = dedupeJobs(rawJobs)
+  const companyIds = new Set<string>()
+  const countryCounts: Record<string, number> = {}
+
+  for (const job of deduped) {
+    const cid = job.companies?.id || job.company_id
+    if (cid) companyIds.add(cid)
+    if (Array.isArray(job.countries)) {
+      for (const c of job.countries) {
+        countryCounts[c] = (countryCounts[c] || 0) + 1
+      }
+    }
+  }
+
+  return {
+    jobs: deduped,
+    total: deduped.length,
+    companyCount: companyIds.size,
+    countryCounts,
+  }
+}
+

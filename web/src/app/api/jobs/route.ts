@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient, isSupabaseConfigured } from '@/lib/supabase'
-import { dedupeJobs } from '@/lib/utils'
+import { computeBoardStats } from '@/lib/utils'
+import { getActiveJobBoardData, JOB_CARD_SELECT } from '@/lib/jobs-data'
+import { Job } from '@/lib/types'
+
+const CACHE_HEADERS = {
+  'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -15,17 +21,37 @@ export async function GET(request: NextRequest) {
   const salaryOnly = searchParams.get('salary') === '1'
   const sort = searchParams.get('sort') || 'newest'
 
+  const hasFilters =
+    Boolean(q) ||
+    (Boolean(country) && country !== 'Anywhere') ||
+    categories.length > 0 ||
+    levels.length > 0 ||
+    workModes.length > 0 ||
+    Boolean(posted) ||
+    salaryOnly ||
+    sort === 'salary'
+
+  if (!hasFilters) {
+    const data = await getActiveJobBoardData()
+    return NextResponse.json(
+      {
+        jobs: data.jobs,
+        total: data.total,
+        companyCount: data.companyCount,
+        countryCounts: data.countryCounts,
+      },
+      { headers: CACHE_HEADERS }
+    )
+  }
+
   if (isSupabaseConfigured()) {
     try {
       const supabase = createServerClient()
 
-      // Build the base filtered query (no range yet)
       const buildQuery = () => {
         let q2 = supabase
           .from('jobs')
-          .select(
-            '*, companies(id, slug, name, domain, logo_url, hq_country, created_at), promotions(id, tier, highlight, starts_at, ends_at)'
-          )
+          .select(JOB_CARD_SELECT)
           .eq('status', 'active')
           .eq('companies.blocked', false)
 
@@ -66,45 +92,41 @@ export async function GET(request: NextRequest) {
         return q2
       }
 
-      // Paginate through Supabase 1 000-row limit until all rows are fetched
       const CHUNK = 1000
-      let allData: any[] = []
+      let allData: Job[] = []
       let from = 0
       while (true) {
         const { data, error } = await buildQuery().range(from, from + CHUNK - 1)
         if (error) throw error
         if (!data || data.length === 0) break
-        allData = allData.concat(data)
+        allData = allData.concat(data as unknown as Job[])
         if (data.length < CHUNK) break
         from += CHUNK
       }
 
-      const uniqueJobs = dedupeJobs(allData)
+      const stats = computeBoardStats(allData)
 
-      // Compute per-country counts from the full active set
-      const countryCounts: Record<string, number> = {}
-      uniqueJobs.forEach((job: any) => {
-        if (Array.isArray(job.countries)) {
-          job.countries.forEach((c: string) => {
-            countryCounts[c] = (countryCounts[c] || 0) + 1
-          })
-        }
-      })
-
-      return NextResponse.json({
-        jobs: uniqueJobs,
-        total: uniqueJobs.length,
-        countryCounts,
-      })
+      return NextResponse.json(
+        {
+          jobs: stats.jobs,
+          total: stats.total,
+          companyCount: stats.companyCount,
+          countryCounts: stats.countryCounts,
+        },
+        { headers: CACHE_HEADERS }
+      )
     } catch (e) {
       console.warn('Supabase query failed:', e)
     }
   }
 
-  // Return empty list if database unconfigured or error
-  return NextResponse.json({
-    jobs: [],
-    total: 0,
-    countryCounts: {},
-  })
+  return NextResponse.json(
+    {
+      jobs: [],
+      total: 0,
+      companyCount: 0,
+      countryCounts: {},
+    },
+    { headers: CACHE_HEADERS }
+  )
 }
