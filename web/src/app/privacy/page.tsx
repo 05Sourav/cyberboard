@@ -27,6 +27,9 @@ export default function PrivacyPage() {
           <p className="text-[#58697A] mt-2">
             <strong>Aggregate Telemetry:</strong> When you click "Apply", our redirect router logs an anonymous counter (job id, timestamp, and referring country) so paying employers can receive accurate click reports. We do not store candidate IP addresses or identify candidates.
           </p>
+          <p className="text-[#58697A] mt-2">
+            <strong>Weekly Digest Emails:</strong> Email addresses submitted to our newsletter are used only to send the weekly digest, with an unsubscribe link included in every email.
+          </p>
         </section>
 
         <section>

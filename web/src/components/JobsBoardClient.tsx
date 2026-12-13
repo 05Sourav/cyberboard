@@ -10,6 +10,7 @@ import { FilterSidebar } from '@/components/FilterSidebar'
 import { MobileFilterDrawer } from '@/components/MobileFilterDrawer'
 import { FeaturedBlock } from '@/components/FeaturedBlock'
 import { JobCard } from '@/components/JobCard'
+import { NewsletterSignup } from '@/components/NewsletterSignup'
 
 interface JobsBoardClientProps {
   initialJobs?: Job[]
@@ -227,6 +228,7 @@ export function JobsBoardClient({
               <span className="font-mono text-[#0F1F2A] font-semibold">{activeCompanyCount}</span>{' '}
               verified cybersecurity teams.
             </p>
+            <NewsletterSignup variant="hero" />
           </div>
 
           {/* Integrated Search Bar */}

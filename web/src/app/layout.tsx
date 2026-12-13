@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
+import { NewsletterSignup } from '@/components/NewsletterSignup'
 import { siteConfig } from '@/config/site'
 import './globals.css'
 
@@ -38,23 +39,36 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="flex-1 pt-16">{children}</main>
 
         {/* Footer */}
-        <footer className="bg-white border-t border-[#D8E0E6] py-5 mt-auto">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="font-mono text-[12px] text-[#58697A] text-center sm:text-left">
-              Checked daily, removed within 24 hours of the employer taking it down. Salaries shown only when the employer publishes them.{' '}
-              <Link href="/remove" className="underline hover:text-[#0F1F2A]">
-                Want a company removed?
-              </Link>
-            </p>
-            <div className="flex items-center gap-4 text-[12px] text-[#58697A] font-mono">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#0B7A4B]" />
-                Feed: Operational
-              </span>
-              <span>·</span>
-              <Link href="/privacy" className="hover:text-[#0F1F2A]">Privacy</Link>
-              <span>·</span>
-              <Link href="/terms" className="hover:text-[#0F1F2A]">Terms</Link>
+        <footer className="bg-white border-t border-[#D8E0E6] py-6 mt-auto">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col gap-5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#D8E0E6]">
+              <div>
+                <p className="text-[13px] font-semibold text-[#0F1F2A]">
+                  Weekly Cybersecurity Digest
+                </p>
+                <p className="text-[12px] text-[#58697A]">
+                  Get new verified security roles in your inbox every week.
+                </p>
+              </div>
+              <NewsletterSignup variant="compact" />
+            </div>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+              <p className="font-mono text-[12px] text-[#58697A] text-center sm:text-left">
+                Checked daily, removed within 24 hours of the employer taking it down. Salaries shown only when the employer publishes them.{' '}
+                <Link href="/remove" className="underline hover:text-[#0F1F2A]">
+                  Want a company removed?
+                </Link>
+              </p>
+              <div className="flex items-center gap-4 text-[12px] text-[#58697A] font-mono">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#0B7A4B]" />
+                  Feed: Operational
+                </span>
+                <span>·</span>
+                <Link href="/privacy" className="hover:text-[#0F1F2A]">Privacy</Link>
+                <span>·</span>
+                <Link href="/terms" className="hover:text-[#0F1F2A]">Terms</Link>
+              </div>
             </div>
           </div>
         </footer>
