@@ -1,4 +1,4 @@
-# Cyberboard
+# Secruit
 
 A high-signal job board for the cybersecurity sector, aggregating real, active roles from employers' public career pages (Greenhouse, Lever US/EU, Ashby).
 

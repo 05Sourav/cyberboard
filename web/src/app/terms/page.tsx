@@ -15,14 +15,14 @@ export default function TermsPage() {
         <section>
           <h2 className="text-[20px] font-semibold text-[#0F1F2A] mb-2">1. Acceptance of Terms</h2>
           <p className="text-[#58697A]">
-            By accessing or using Cyberboard, you agree to be bound by these Terms. If you disagree with any part of the terms, you may not access the service.
+            By accessing or using Secruit, you agree to be bound by these Terms. If you disagree with any part of the terms, you may not access the service.
           </p>
         </section>
 
         <section>
           <h2 className="text-[20px] font-semibold text-[#0F1F2A] mb-2">2. For Job Seekers</h2>
           <p className="text-[#58697A]">
-            Cyberboard is completely free for candidates. We do not charge fees, require registration, or intermediate communications with hiring teams. We make best efforts to verify that listings are active, but cannot guarantee that an employer has not filled a role ahead of their ATS update cycle.
+            Secruit is completely free for candidates. We do not charge fees, require registration, or intermediate communications with hiring teams. We make best efforts to verify that listings are active, but cannot guarantee that an employer has not filled a role ahead of their ATS update cycle.
           </p>
         </section>
 

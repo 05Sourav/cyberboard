@@ -1,4 +1,4 @@
-"""Cyberboard main ingestion entry point.
+"""Secruit main ingestion entry point.
 Fetches public career feeds from verified roster, filters cybersecurity roles,
 enriches them with classification metadata, and upserts them to Supabase Postgres.
 """
@@ -28,7 +28,7 @@ PAUSE_BETWEEN_COMPANIES = 0.5
 
 def run_pipeline(export_json_path: str = None, limit: int = None, target_company: str = None):
     started_at = dt.datetime.now(dt.timezone.utc).isoformat()
-    print(f"[{started_at}] Starting Cyberboard Ingestion Pipeline...")
+    print(f"[{started_at}] Starting Secruit Ingestion Pipeline...")
 
     if not ROSTER_PATH.exists():
         print(f"Error: Roster file not found at {ROSTER_PATH}")
@@ -237,7 +237,7 @@ def run_pipeline(export_json_path: str = None, limit: int = None, target_company
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Cyberboard Ingestion Pipeline")
+    parser = argparse.ArgumentParser(description="Secruit Ingestion Pipeline")
     parser.add_argument("--export-json", type=str, default=None, help="Path to export JSON output (e.g. site/jobs.json)")
     parser.add_argument("--limit", type=int, default=None, help="Limit number of companies to process")
     parser.add_argument("--company", type=str, default=None, help="Process a specific company by slug")

@@ -61,7 +61,7 @@ export function AdminDashboardClient({
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#0B7A4B]" />
-            <h1 className="text-[24px] font-bold text-[#0F1F2A]">Cyberboard Admin Console</h1>
+            <h1 className="text-[24px] font-bold text-[#0F1F2A]">Secruit Admin Console</h1>
           </div>
           <p className="text-[13px] text-[#58697A] font-mono mt-0.5">
             Logged in as <span className="text-[#0F1F2A] font-semibold">{adminEmail}</span>

@@ -1,4 +1,4 @@
-/** Shared TypeScript types for Cyberboard. */
+/** Shared TypeScript types for Secruit. */
 
 export type WorkMode = 'Remote' | 'Hybrid' | 'On-site'
 export type JobStatus = 'active' | 'expired' | 'removed' | 'excluded'

@@ -40,7 +40,7 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
       <div className="flex items-start md:items-center gap-3.5 min-w-0 flex-1">
         {/* Company logo */}
         <CompanyLogo
-          name={job.companies?.name || 'CB'}
+          name={job.companies?.name || 'SR'}
           slug={job.companies?.slug}
           domain={job.companies?.domain}
           size="md"

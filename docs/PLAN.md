@@ -1,10 +1,10 @@
-# Cyberboard Implementation Plan
+# Secruit Implementation Plan
 
 Nov 1, 2026 · @Sourav
 
 ## 1. Goal and success criteria
 
-Build Cyberboard, a job board for the whole cybersecurity sector, fill it with real listings pulled from employers' public career pages, and use it to win one paying employer.
+Build Secruit, a job board for the whole cybersecurity sector, fill it with real listings pulled from employers' public career pages, and use it to win one paying employer.
 
 - **Primary goal:** one paid listing within 4 to 6 weeks of launch. This is the gate. If roughly 50 to 100 relevant employers are asked and none will pay even $99, stop and switch niches.
 - **Launch quality bar:** at least 300 active, real security roles from at least 80 employers on day one.
@@ -255,7 +255,7 @@ Greenhouse's list endpoint gives `updated_at`, not the posting date, so it must 
 
 **6.7 Politeness**
 
-User-agent `cyberboard-fetcher/1.0 (contact: <CONTACT_EMAIL>)`, 0.5 second pause between companies, 30 second timeout, retry with backoff on 429 and 5xx, one run every 6 hours. Never run more often.
+User-agent `secruit-fetcher/1.0 (contact: <CONTACT_EMAIL>)`, 0.5 second pause between companies, 30 second timeout, retry with backoff on 429 and 5xx, one run every 6 hours. Never run more often.
 
 **6.8 Monitoring and tests**
 

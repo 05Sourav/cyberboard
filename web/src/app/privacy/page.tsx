@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-[20px] font-semibold text-[#0F1F2A] mb-2">1. The Principle</h2>
           <p className="text-[#58697A]">
-            Cyberboard is designed to respect the privacy of candidates and employers. We do not track your personal identity, sell candidate resumes to third parties, or run invasive ad retargeting pixels.
+            Secruit is designed to respect the privacy of candidates and employers. We do not track your personal identity, sell candidate resumes to third parties, or run invasive ad retargeting pixels.
           </p>
         </section>
 
@@ -35,14 +35,14 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-[20px] font-semibold text-[#0F1F2A] mb-2">3. Direct ATS Redirection</h2>
           <p className="text-[#58697A]">
-            Candidates never submit resumes or personal information through Cyberboard. All applications occur directly on the employer's official Applicant Tracking System (ATS). Your relationship for the hiring process remains strictly between you and the employer.
+            Candidates never submit resumes or personal information through Secruit. All applications occur directly on the employer's official Applicant Tracking System (ATS). Your relationship for the hiring process remains strictly between you and the employer.
           </p>
         </section>
 
         <section>
           <h2 className="text-[20px] font-semibold text-[#0F1F2A] mb-2">4. Removal & Inquiries</h2>
           <p className="text-[#58697A]">
-            Any company may request to be permanently removed from Cyberboard at any time via our{' '}
+            Any company may request to be permanently removed from Secruit at any time via our{' '}
             <Link href="/remove" className="text-[#1B4F8F] underline">
               removal form
             </Link>{' '}

@@ -1,4 +1,4 @@
-"""Mocked unit and integration tests for Cyberboard pipeline (no live network).
+"""Mocked unit and integration tests for Secruit pipeline (no live network).
 Validates:
 1. Security filter inclusion and exclusions
 2. Metadata enrichment across 20+ sample locations and titles

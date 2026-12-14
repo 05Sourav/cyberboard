@@ -11,7 +11,7 @@ DEFAULT_UA = os.environ.get("FETCHER_USER_AGENT")
 if not DEFAULT_UA:
     import sys
     print("Warning: FETCHER_USER_AGENT environment variable is not set. Using local development placeholder.", file=sys.stderr)
-    DEFAULT_UA = "cyberboard-fetcher/1.0 (local-dev; placeholder-agent)"
+    DEFAULT_UA = "secruit-fetcher/1.0 (local-dev; placeholder-agent)"
 
 HEADERS = {"User-Agent": DEFAULT_UA}
 TIMEOUT = 30

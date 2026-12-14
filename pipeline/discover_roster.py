@@ -1,5 +1,5 @@
 """
-Cyberboard roster discovery script.
+Secruit roster discovery script.
 Probes candidate companies on Greenhouse, Lever US, Lever EU, and Ashby,
 verifies slug identity, counts security jobs, and writes results to
 pipeline/roster/discovery_results.json.

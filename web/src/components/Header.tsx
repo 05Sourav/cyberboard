@@ -36,7 +36,7 @@ export function Header() {
               </svg>
             </div>
             <span className="font-semibold text-[20px] tracking-tight text-[#0F1F2A] hidden sm:inline">
-              Cyberboard
+              Secruit
             </span>
           </Link>
           <nav className="flex items-center gap-5 text-[14px]">

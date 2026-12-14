@@ -29,7 +29,7 @@ export default async function EmployerReportPage({
     <div className="max-w-4xl mx-auto px-4 sm:px-8 py-10 flex flex-col gap-8">
       <div>
         <Link href="/" className="text-[13px] text-[#1B4F8F] hover:underline font-mono">
-          ← Cyberboard
+          ← Secruit
         </Link>
         <div className="flex items-center gap-3 mt-3">
           <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#FFF4EC] text-[#C2410C] font-bold uppercase border border-[#FCD9BD]">

@@ -26,7 +26,7 @@ def test_crash_mid_run_writes_pipeline_runs_and_exits_nonzero(monkeypatch):
     # Ensure env vars are present so CI check passes
     monkeypatch.setenv("NEXT_PUBLIC_SUPABASE_URL", "https://mock.supabase.co")
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "mock-service-key")
-    monkeypatch.setenv("FETCHER_USER_AGENT", "cyberboard-test/1.0")
+    monkeypatch.setenv("FETCHER_USER_AGENT", "secruit-test/1.0")
 
     # Mock DB client for preflight check
     mock_client = MagicMock()
@@ -69,7 +69,7 @@ def test_db_unreachable_at_logging_step_exits_nonzero_without_unhandled_exceptio
     the pipeline exits non-zero without raising an unhandled exception."""
     monkeypatch.setenv("NEXT_PUBLIC_SUPABASE_URL", "https://mock.supabase.co")
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "mock-service-key")
-    monkeypatch.setenv("FETCHER_USER_AGENT", "cyberboard-test/1.0")
+    monkeypatch.setenv("FETCHER_USER_AGENT", "secruit-test/1.0")
 
     # Mock DB client for preflight check
     mock_client = MagicMock()

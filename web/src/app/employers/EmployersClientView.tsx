@@ -276,7 +276,7 @@ export function EmployersClientView({ activeJobCount, companyCount }: Props) {
               </div>
               <div className="pt-8">
                 <a
-                  href={`mailto:${siteConfig.emails.employers}?subject=Order%20Featured%20Placement%20($199)&body=Hi%20Cyberboard%2C%0A%0AWe%20would%20like%20to%20order%20a%20Featured%20placement%20for%3A%0A-%20Role%20Title%3A%20%0A-%20Company%20Name%3A%20%0A-%20Apply%20URL%3A%20%0A%0AThank%20you!`}
+                  href={`mailto:${siteConfig.emails.employers}?subject=Order%20Featured%20Placement%20($199)&body=Hi%20Secruit%2C%0A%0AWe%20would%20like%20to%20order%20a%20Featured%20placement%20for%3A%0A-%20Role%20Title%3A%20%0A-%20Company%20Name%3A%20%0A-%20Apply%20URL%3A%20%0A%0AThank%20you!`}
                   className="w-full h-10 px-4 rounded-[6px] bg-[#1B4F8F] hover:bg-[#153e70] text-white text-[13px] font-semibold transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
                   <span>Select Featured ($199)</span>
@@ -328,7 +328,7 @@ export function EmployersClientView({ activeJobCount, companyCount }: Props) {
               </div>
               <div className="pt-8">
                 <a
-                  href={`mailto:${siteConfig.emails.employers}?subject=Order%20Featured%20Plus%20Package%20($399)&body=Hi%20Cyberboard%2C%0A%0AWe%20would%20like%20to%20order%20Featured%20Plus%20for%20our%20roles%3A%0A-%20Company%20Name%3A%20%0A-%20Role%201%20Apply%20URL%3A%20%0A-%20Role%202%20Apply%20URL%20(optional)%3A%20%0A-%20Role%203%20Apply%20URL%20(optional)%3A%20%0A%0AThank%20you!`}
+                  href={`mailto:${siteConfig.emails.employers}?subject=Order%20Featured%20Plus%20Package%20($399)&body=Hi%20Secruit%2C%0A%0AWe%20would%20like%20to%20order%20Featured%20Plus%20for%20our%20roles%3A%0A-%20Company%20Name%3A%20%0A-%20Role%201%20Apply%20URL%3A%20%0A-%20Role%202%20Apply%20URL%20(optional)%3A%20%0A-%20Role%203%20Apply%20URL%20(optional)%3A%20%0A%0AThank%20you!`}
                   className="w-full h-10 px-4 rounded-[6px] bg-[#F3F6F8] hover:bg-[#EAEFF3] text-[#0F1F2A] text-[13px] font-semibold transition-colors flex items-center justify-center gap-2 border border-[#D8E0E6]"
                 >
                   <span>Select Featured Plus ($399)</span>

@@ -29,8 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${company.name} Cybersecurity Jobs`,
-    description: `Verified open cybersecurity roles at ${company.name}. Link directly to official applications.`,
+    title: `${company.name} cybersecurity jobs`,
+    description: `Open cybersecurity roles at ${company.name} listed directly from their company career page on Secruit.`,
   }
 }
 

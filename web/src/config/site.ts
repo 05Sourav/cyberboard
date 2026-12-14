@@ -4,14 +4,14 @@
  */
 
 export const siteConfig = {
-  name: 'Cyberboard',
-  description: 'Cybersecurity job board connecting verified practitioners with authentic security hiring teams.',
-  url: process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || 'https://cyberboard.co',
+  name: 'Secruit',
+  description: 'A cybersecurity job board listing roles from company career pages.',
+  url: process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || 'https://secruit.co',
   emails: {
-    contact: 'contact@cyberboard.co',
-    employers: 'employers@cyberboard.co',
-    legal: 'legal@cyberboard.co',
-    privacy: 'privacy@cyberboard.co',
+    contact: 'contact@secruit.co',
+    employers: 'employers@secruit.co',
+    legal: 'legal@secruit.co',
+    privacy: 'privacy@secruit.co',
   },
 } as const
 

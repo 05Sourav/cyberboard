@@ -1,4 +1,4 @@
-"""Security title and department matching rules for Cyberboard ingestion.
+"""Security title and department matching rules for Secruit ingestion.
 Ensures only relevant cybersecurity roles are ingested while filtering out false positives.
 """
 import re

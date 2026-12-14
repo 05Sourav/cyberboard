@@ -34,7 +34,7 @@ export default function RemovePage() {
           Company Removal Request
         </h1>
         <p className="text-[15px] text-[#58697A] mt-2 leading-relaxed">
-          Cyberboard indexes publicly accessible job boards (Greenhouse, Lever, Ashby) to connect security professionals with authentic hiring teams. If you are an authorized representative of an employer and wish to have your company and open roles permanently removed, submit this request.
+          Secruit indexes publicly accessible job boards (Greenhouse, Lever, Ashby) to connect security professionals with authentic hiring teams. If you are an authorized representative of an employer and wish to have your company and open roles permanently removed, submit this request.
         </p>
       </div>
 

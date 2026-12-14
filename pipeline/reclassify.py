@@ -26,7 +26,7 @@ JOBS_JSON_PATH = Path(__file__).parent / "roster" / "jobs.json"
 
 def reclassify(dry_run: bool = True):
     print("=" * 70)
-    print(f"Cyberboard Job Reclassification (Mode: {'DRY-RUN' if dry_run else 'APPLY'})")
+    print(f"Secruit Job Reclassification (Mode: {'DRY-RUN' if dry_run else 'APPLY'})")
     print("=" * 70)
 
     # 1. Attempt DB connection

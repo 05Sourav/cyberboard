@@ -1,4 +1,4 @@
-"""Database operations for Cyberboard pipeline (Supabase Postgres).
+"""Database operations for Secruit pipeline (Supabase Postgres).
 Handles company resolution, idempotent job upserts, expiry logic, safeguards,
 and telemetry logging to pipeline_runs.
 """

@@ -7,15 +7,22 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: {
-    default: `${siteConfig.name} — Cybersecurity Jobs, Checked Daily`,
+    default: `${siteConfig.name} | Cybersecurity Jobs`,
     template: `%s | ${siteConfig.name}`,
   },
   description:
-    'Real cybersecurity job listings from top employers — checked daily, removed within 24h. Filter by country, role type, level and salary.',
+    'A cybersecurity job board listing roles from company career pages. Filter by country, role type, level and salary.',
   metadataBase: new URL(siteConfig.url),
   openGraph: {
     type: 'website',
     siteName: siteConfig.name,
+    title: `${siteConfig.name} | Cybersecurity Jobs`,
+    description: 'A cybersecurity job board listing roles from company career pages.',
+  },
+  twitter: {
+    card: 'summary',
+    title: `${siteConfig.name} | Cybersecurity Jobs`,
+    description: 'A cybersecurity job board listing roles from company career pages.',
   },
   robots: { index: true, follow: true },
 }

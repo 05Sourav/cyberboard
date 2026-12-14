@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { total, companyCount } = await getActiveJobBoardData()
   if (total > 0) {
     return {
-      description: `Browse ${total} open cybersecurity roles from ${companyCount} verified security teams, checked daily and updated directly from company ATS boards.`,
+      description: `Secruit is a cybersecurity job board listing ${total} open roles from ${companyCount} company career pages.`,
     }
   }
   return {}
