@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
 import { NewsletterSignup } from '@/components/NewsletterSignup'
+import { Analytics } from '@/components/Analytics'
 import { siteConfig } from '@/config/site'
 import './globals.css'
 
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="bg-[#F3F6F8] font-sans text-[#0F1F2A] antialiased min-h-screen flex flex-col">
+        <Analytics />
         {/* Header */}
         <Header />
 

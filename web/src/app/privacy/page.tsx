@@ -30,6 +30,9 @@ export default function PrivacyPage() {
           <p className="text-[#58697A] mt-2">
             <strong>Weekly Digest Emails:</strong> Email addresses submitted to our newsletter are used only to send the weekly digest, with an unsubscribe link included in every email.
           </p>
+          <p className="text-[#58697A] mt-2">
+            <strong>Site Analytics:</strong> We use Umami, a privacy-focused analytics service that does not use cookies, to count visits and see which pages and campaigns bring them. It does not collect names or email addresses.
+          </p>
         </section>
 
         <section>
