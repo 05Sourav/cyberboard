@@ -212,10 +212,10 @@ export function JobsBoardClient({
   )
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-col w-full">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 md:py-8 flex flex-col w-full">
       {/* Search & Heading Module */}
-      <section className="w-full mb-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#D8E0E6]">
+      <section className="w-full mb-5 md:mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 pb-4 md:pb-6 border-b border-[#D8E0E6]">
           <div>
             <h1 className="text-[28px] sm:text-[32px] font-bold text-[#0F1F2A] leading-tight tracking-tight">
               Cybersecurity jobs, checked daily
@@ -268,7 +268,7 @@ export function JobsBoardClient({
           {/* Main Feed Column */}
           <div className="flex-1 min-w-0">
             {/* Header Strip */}
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex justify-between items-center mb-2 md:mb-3">
               <div className="text-[14px] text-[#0F1F2A] font-medium">
                 <span className="font-mono font-semibold">
                   {filteredJobs.length}
@@ -335,8 +335,8 @@ export function JobsBoardClient({
             <FeaturedBlock jobs={pinnedJobs} />
 
             {/* ALL ROLES SECTION */}
-            <div className="mt-6">
-              <div className="font-mono uppercase text-[12px] font-semibold tracking-wider text-[#58697A] mb-2">
+            <div className="mt-4 md:mt-6">
+              <div className="font-mono uppercase text-[12px] font-semibold tracking-wider text-[#58697A] mb-1.5 md:mb-2">
                 All Roles
               </div>
 

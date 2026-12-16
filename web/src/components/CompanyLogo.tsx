@@ -42,7 +42,7 @@ export function CompanyLogo({
   const sizeClasses =
     size === 'lg'
       ? 'w-14 h-14 rounded-xl text-[18px]'
-      : 'w-10 h-10 rounded-[6px] text-[13px]'
+      : 'w-9 h-9 md:w-10 md:h-10 rounded-[6px] text-[12px] md:text-[13px]'
 
   if (!src || failed) {
     const bgClass = featured ? 'bg-[#13212B]' : 'bg-[#1E293B]'

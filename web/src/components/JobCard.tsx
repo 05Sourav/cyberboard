@@ -23,21 +23,21 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
 
   // Container styling based on promotion tier
   let containerClasses =
-    'bg-white border border-[#D8E0E6] rounded-[6px] p-4 mb-2 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#1B4F8F] transition-all'
+    'bg-white border border-[#D8E0E6] rounded-[6px] p-3 md:p-4 mb-2 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4 hover:border-[#1B4F8F] transition-all'
 
   if (isSuperFeatured) {
     if (promo?.highlight) {
       containerClasses =
-        'bg-[#FFF4EC] border border-[#C2410C] rounded-[6px] p-4 mb-2 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#9A3412] transition-all'
+        'bg-[#FFF4EC] border border-[#C2410C] rounded-[6px] p-3 md:p-4 mb-2 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4 hover:border-[#9A3412] transition-all'
     } else {
       containerClasses =
-        'bg-[#FFFAF5] border border-[#E8B99E] rounded-[6px] p-4 mb-2 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#C2410C] transition-all'
+        'bg-[#FFFAF5] border border-[#E8B99E] rounded-[6px] p-3 md:p-4 mb-2 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4 hover:border-[#C2410C] transition-all'
     }
   }
 
   return (
     <div className={containerClasses}>
-      <div className="flex items-start md:items-center gap-3.5 min-w-0 flex-1">
+      <div className="flex items-start md:items-center gap-2.5 md:gap-3.5 min-w-0 flex-1">
         {/* Company logo */}
         <CompanyLogo
           name={job.companies?.name || 'SR'}
@@ -50,7 +50,7 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
         <div className="min-w-0 flex-1">
           {/* Job title & link */}
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-[16px] font-semibold text-[#0F1F2A] hover:text-[#1B4F8F] transition-colors truncate">
+            <h3 className="text-[16px] leading-snug md:leading-normal font-semibold text-[#0F1F2A] hover:text-[#1B4F8F] transition-colors line-clamp-2 md:line-clamp-none md:truncate">
               <Link href={`/go/${job.id}`} target="_blank" rel="noopener noreferrer">
                 {job.title}
               </Link>
@@ -58,7 +58,7 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
           </div>
 
           {/* Company & Location */}
-          <div className="text-[14px] text-[#58697A] mt-0.5">
+          <div className="text-[13px] md:text-[14px] text-[#58697A] mt-0.5 truncate md:whitespace-normal">
             {job.companies?.slug ? (
               <Link
                 href={`/companies/${job.companies.slug}`}
@@ -74,41 +74,41 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
           </div>
 
           {/* Tag Chips */}
-          <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#F3F6F8] text-[#0F1F2A] border border-[#D8E0E6]/60">
+          <div className="flex flex-wrap items-center gap-1 md:gap-1.5 mt-1.5 md:mt-2.5">
+            <span className="font-mono text-[11px] px-1.5 md:px-2 py-0.5 rounded bg-[#F3F6F8] text-[#0F1F2A] border border-[#D8E0E6]/60">
               {job.category}
             </span>
-            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#F3F6F8] text-[#0F1F2A] border border-[#D8E0E6]/60">
+            <span className="font-mono text-[11px] px-1.5 md:px-2 py-0.5 rounded bg-[#F3F6F8] text-[#0F1F2A] border border-[#D8E0E6]/60">
               {job.work_mode}
             </span>
             {job.probably_worldwide && (
-              <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-white text-[#58697A] border border-[#D8E0E6]">
+              <span className="font-mono text-[11px] px-1.5 md:px-2 py-0.5 rounded bg-white text-[#58697A] border border-[#D8E0E6]">
                 Probably worldwide
               </span>
             )}
-            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#F3F6F8] text-[#0F1F2A] border border-[#D8E0E6]/60">
+            <span className="font-mono text-[11px] px-1.5 md:px-2 py-0.5 rounded bg-[#F3F6F8] text-[#0F1F2A] border border-[#D8E0E6]/60">
               {job.level}
             </span>
 
-            {/* Salary Chip */}
+            {/* Salary Chip (desktop inline; mobile moves to bottom row left of Apply) */}
             {salaryBadge ? (
-              <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#EBF7F0] text-[#0B7A4B] border border-[#BCE3CC] font-semibold">
+              <span className="hidden md:inline-block font-mono text-[11px] px-2 py-0.5 rounded bg-[#EBF7F0] text-[#0B7A4B] border border-[#BCE3CC] font-semibold">
                 {salaryBadge}
               </span>
             ) : (
-              <span className="font-mono text-[11px] text-[#58697A] ml-0.5">
+              <span className="hidden md:inline-block font-mono text-[11px] text-[#58697A] ml-0.5">
                 Salary not disclosed
               </span>
             )}
 
             {/* Badges */}
             {isSuperFeatured && (
-              <span className="font-mono text-[10px] tracking-wider px-1.5 py-0.5 rounded bg-[#FFF4EC] text-[#C2410C] border border-[#FCD9BD] font-semibold uppercase">
+              <span className="order-first md:order-none font-mono text-[10px] tracking-normal md:tracking-wider px-1.5 py-0.5 rounded bg-[#FFF4EC] text-[#C2410C] border border-[#FCD9BD] font-semibold uppercase">
                 FEATURED
               </span>
             )}
             {isJobNew && !isSuperFeatured && (
-              <span className="font-mono text-[10px] tracking-wider px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1B4F8F] font-semibold uppercase">
+              <span className="order-first md:order-none font-mono text-[10px] tracking-normal md:tracking-wider px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1B4F8F] font-semibold uppercase">
                 NEW
               </span>
             )}
@@ -116,16 +116,29 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
         </div>
       </div>
 
-      {/* Right side: Timestamp & Apply action */}
-      <div className="flex items-center justify-between md:justify-end gap-4 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-[#D8E0E6]">
-        <span className="font-mono text-[12px] text-[#58697A] whitespace-nowrap">
-          {job.posted_at ? timeAgo(job.posted_at) : null}
-        </span>
+      {/* Right side / Bottom row: Salary (mobile) + Timestamp & Apply action */}
+      <div className="flex items-center justify-between md:justify-end gap-2 md:gap-4 shrink-0 pt-0 border-t-0">
+        <div className="flex items-center gap-2 min-w-0">
+          {salaryBadge ? (
+            <span className="md:hidden font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#EBF7F0] text-[#0B7A4B] border border-[#BCE3CC] font-semibold truncate">
+              {salaryBadge}
+            </span>
+          ) : (
+            <span className="md:hidden font-mono text-[11px] text-[#58697A] truncate">
+              Salary not disclosed
+            </span>
+          )}
+          {job.posted_at ? (
+            <span className="font-mono text-[11px] md:text-[12px] text-[#58697A] whitespace-nowrap">
+              {timeAgo(job.posted_at)}
+            </span>
+          ) : null}
+        </div>
         <Link
           href={`/go/${job.id}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-[#1B4F8F] text-white px-4 py-2 rounded-[4px] text-[14px] font-medium hover:bg-[#153e70] transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shadow-sm"
+          className="bg-[#1B4F8F] text-white px-3 py-1.5 min-h-[36px] md:min-h-0 md:px-4 md:py-2 rounded-[4px] text-[13px] md:text-[14px] font-medium hover:bg-[#153e70] transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shadow-sm"
         >
           <span>Apply</span>
           <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
