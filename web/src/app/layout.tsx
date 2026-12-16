@@ -16,12 +16,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   openGraph: {
     type: 'website',
+    url: siteConfig.url,
     siteName: siteConfig.name,
     title: `${siteConfig.name} | Cybersecurity Jobs`,
     description: 'A cybersecurity job board listing roles from company career pages.',
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: `${siteConfig.name} | Cybersecurity Jobs`,
     description: 'A cybersecurity job board listing roles from company career pages.',
   },
