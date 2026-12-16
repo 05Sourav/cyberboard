@@ -2,6 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 
 export function Header() {
@@ -14,27 +15,15 @@ export function Header() {
     <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-[#D8E0E6]">
       <div className="h-16 max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between">
         <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center gap-2">
-            {/* Shield/Lock logo mark */}
-            <div className="w-8 h-8 rounded bg-[#1B4F8F] flex items-center justify-center shrink-0">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M8 1L2 3.5V8C2 11.3 4.5 14.3 8 15C11.5 14.3 14 11.3 14 8V3.5L8 1Z"
-                  fill="white"
-                  fillOpacity="0.9"
-                />
-                <rect x="6" y="7" width="4" height="3" rx="0.5" fill="#1B4F8F" />
-                <rect
-                  x="6.5"
-                  y="5.5"
-                  width="3"
-                  height="2.5"
-                  rx="1.5"
-                  stroke="#1B4F8F"
-                  strokeWidth="1"
-                />
-              </svg>
-            </div>
+          <Link href="/" className="flex items-center gap-2 shrink-0">
+            <Image
+              src="/logo.png"
+              alt="Secruit"
+              width={32}
+              height={32}
+              className="w-8 h-8 shrink-0"
+              priority
+            />
             <span className="font-semibold text-[20px] tracking-tight text-[#0F1F2A] hidden sm:inline">
               Secruit
             </span>
