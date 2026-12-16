@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from filters import is_security
 from enrich import category_for, level_for, work_mode_for, countries_for, worldwide_flags
+from fetchers import fetch_ashby
 
 JOBS_JSON_PATH = Path(__file__).parent / "roster" / "jobs.json"
 
@@ -50,6 +51,21 @@ def reclassify(dry_run: bool = True):
         except Exception as e:
             print(f"Supabase fetch failed: {e}. Falling back to jobs.json.")
             use_supabase = False
+
+    # Build live Ashby workplaceType-derived remote flags so reclassify reflects Ashby workplaceType
+    ashby_remote_map = {}
+    ashby_slugs = sorted({
+        (j.get("companies") or {}).get("slug")
+        for j in jobs_data
+        if j.get("source") == "ashby" and (j.get("companies") or {}).get("slug")
+    })
+    for slug in ashby_slugs:
+        try:
+            board_jobs = fetch_ashby(slug) or []
+            for bj in board_jobs:
+                ashby_remote_map[(slug, str(bj.get("external_id")))] = bj.get("remote")
+        except Exception:
+            pass
 
     if not use_supabase:
         if not JOBS_JSON_PATH.exists():
@@ -99,12 +115,14 @@ def reclassify(dry_run: bool = True):
             new_cat = category_for(title, dept)
             new_level = level_for(title)
             loc = j.get("location") or ""
-            # Preserve explicit ATS remote flag for Ashby/Lever when reclassifying stored rows
-            ats_remote_flag = (
-                True
-                if (j.get("work_mode") == "Remote" and j.get("source") in ("ashby", "lever"))
-                else None
-            )
+            comp_slug = (j.get("companies") or {}).get("slug") or j.get("company_slug") or ""
+            ext_id = str(j.get("external_id") or "")
+            if (comp_slug, ext_id) in ashby_remote_map:
+                ats_remote_flag = ashby_remote_map[(comp_slug, ext_id)]
+            elif j.get("work_mode") == "Remote" and j.get("source") in ("ashby", "lever"):
+                ats_remote_flag = True
+            else:
+                ats_remote_flag = None
             new_work_mode = work_mode_for(loc, ats_remote_flag, title)
             ctry = j.get("countries") or countries_for(loc)
             new_ww, new_prob_ww = worldwide_flags(loc, new_work_mode, ctry)

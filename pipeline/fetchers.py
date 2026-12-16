@@ -154,11 +154,21 @@ def fetch_ashby(slug: str) -> Optional[List[Dict[str, Any]]]:
 
     for j in jobs_raw:
         comp = j.get("compensation") or {}
+        wt = j.get("workplaceType")
+        if wt == "Remote":
+            remote_val: Any = True
+        elif wt == "Hybrid":
+            remote_val = "hybrid"
+        elif wt == "OnSite":
+            remote_val = False
+        else:
+            remote_val = j.get("isRemote")
+
         out.append(_blank_job(
             external_id=str(j.get("id")),
             title=j.get("title", "").strip(),
             location=(j.get("location") or "").strip(),
-            remote=j.get("isRemote"),
+            remote=remote_val,
             department=(j.get("department") or j.get("team") or "").strip(),
             apply_url=j.get("jobUrl", ""),
             posted_at=j.get("publishedAt"),

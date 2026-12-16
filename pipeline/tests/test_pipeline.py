@@ -6,6 +6,7 @@ Validates:
 """
 import pytest
 from pipeline.filters import is_security
+from pipeline.fetchers import fetch_ashby
 from pipeline.enrich import (
     countries_for,
     work_mode_for,
@@ -258,3 +259,49 @@ def test_work_mode_for_rules():
     assert work_mode_for("Austin, TX", None, "Remote Access Security Engineer") == "On-site"
     assert work_mode_for("Austin, TX", None, "Remote Desktop Engineer") == "On-site"
     assert work_mode_for("Austin, TX", None, "Remote Sensing Security Analyst") == "On-site"
+
+
+def test_fetch_ashby_workplace_type_precedence(monkeypatch):
+    """Ashby workplaceType takes precedence over isRemote; falls back to isRemote when missing."""
+    class DummyResp:
+        def json(self):
+            return {
+                "jobs": [
+                    {
+                        "id": "1",
+                        "title": "Senior Cloud Product Security Engineer",
+                        "location": "United States - Boston Office",
+                        "isRemote": True,
+                        "workplaceType": "Hybrid",
+                        "jobUrl": "https://jobs.ashbyhq.com/snyk/1",
+                    },
+                    {
+                        "id": "2",
+                        "title": "Staff Software Engineer, IAM",
+                        "location": "Toronto, Canada",
+                        "isRemote": True,
+                        "workplaceType": "Remote",
+                        "jobUrl": "https://jobs.ashbyhq.com/kong/2",
+                    },
+                    {
+                        "id": "3",
+                        "title": "OnSite Security Engineer",
+                        "location": "San Francisco, CA",
+                        "isRemote": True,
+                        "workplaceType": "OnSite",
+                        "jobUrl": "https://jobs.ashbyhq.com/test/3",
+                    },
+                    {
+                        "id": "4",
+                        "title": "Fallback Remote Engineer",
+                        "location": "Austin, TX",
+                        "isRemote": True,
+                        "jobUrl": "https://jobs.ashbyhq.com/test/4",
+                    },
+                ]
+            }
+
+    monkeypatch.setattr("pipeline.fetchers._request_with_retry", lambda *a, **kw: DummyResp())
+    jobs = fetch_ashby("dummy")
+    modes = [enrich(j)["work_mode"] for j in jobs]
+    assert modes == ["Hybrid", "Remote", "On-site", "Remote"]
