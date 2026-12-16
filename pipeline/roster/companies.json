@@ -725,5 +725,215 @@
     "ats": "greenhouse",
     "domain": "robinhood.com",
     "hq_country": "United States"
+  },
+  {
+    "name": "Sophos",
+    "slug": "sophos",
+    "ats": "ashby",
+    "domain": "sophos.com",
+    "hq_country": "United Kingdom"
+  },
+  {
+    "name": "Coupang",
+    "slug": "coupang",
+    "ats": "greenhouse",
+    "domain": "coupang.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "CloudSEK",
+    "slug": "cloudsek",
+    "ats": "greenhouse",
+    "domain": "cloudsek.com",
+    "hq_country": "India"
+  },
+  {
+    "name": "SAFE Security",
+    "slug": "safe",
+    "ats": "lever",
+    "domain": "safe.security",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Sarvam AI",
+    "slug": "sarvam",
+    "ats": "ashby",
+    "domain": "sarvam.ai",
+    "hq_country": "India"
+  },
+  {
+    "name": "Pure Storage",
+    "slug": "purestorage",
+    "ats": "greenhouse",
+    "domain": "purestorage.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Meesho",
+    "slug": "meesho",
+    "ats": "lever",
+    "domain": "meesho.com",
+    "hq_country": "India"
+  },
+  {
+    "name": "Paytm",
+    "slug": "paytm",
+    "ats": "lever",
+    "domain": "paytm.com",
+    "hq_country": "India"
+  },
+  {
+    "name": "SonicWall",
+    "slug": "sonicwall",
+    "ats": "greenhouse",
+    "domain": "sonicwall.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Harness",
+    "slug": "harnessinc",
+    "ats": "greenhouse",
+    "domain": "harness.io",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Gainsight",
+    "slug": "gainsight",
+    "ats": "ashby",
+    "domain": "gainsight.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Tekion",
+    "slug": "tekion",
+    "ats": "ashby",
+    "domain": "tekion.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "HighRadius",
+    "slug": "highradius",
+    "ats": "greenhouse",
+    "domain": "highradius.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Mindtickle",
+    "slug": "mindtickle",
+    "ats": "lever",
+    "domain": "mindtickle.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "PubMatic",
+    "slug": "pubmatic",
+    "ats": "greenhouse",
+    "domain": "pubmatic.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Zeta",
+    "slug": "zeta",
+    "ats": "lever",
+    "domain": "zeta.tech",
+    "hq_country": "India"
+  },
+  {
+    "name": "Josys",
+    "slug": "josys",
+    "ats": "ashby",
+    "domain": "josys.com",
+    "hq_country": "Japan"
+  },
+  {
+    "name": "FamPay",
+    "slug": "fampay",
+    "ats": "lever",
+    "domain": "famapp.in",
+    "hq_country": "India"
+  },
+  {
+    "name": "AppViewX",
+    "slug": "appviewx",
+    "ats": "greenhouse",
+    "domain": "appviewx.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Commvault",
+    "slug": "commvault",
+    "ats": "greenhouse",
+    "domain": "commvault.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Contentstack",
+    "slug": "contentstack",
+    "ats": "greenhouse",
+    "domain": "contentstack.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Druva",
+    "slug": "druva",
+    "ats": "greenhouse",
+    "domain": "druva.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "InMobi",
+    "slug": "inmobi",
+    "ats": "greenhouse",
+    "domain": "inmobi.com",
+    "hq_country": "India"
+  },
+  {
+    "name": "Toast",
+    "slug": "toast",
+    "ats": "greenhouse",
+    "domain": "toasttab.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Zenoti",
+    "slug": "zenoti",
+    "ats": "greenhouse",
+    "domain": "zenoti.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "qlub",
+    "slug": "qlub",
+    "ats": "ashby",
+    "domain": "qlub.io",
+    "hq_country": "United Arab Emirates"
+  },
+  {
+    "name": "Commure",
+    "slug": "commure",
+    "ats": "ashby",
+    "domain": "commure.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "New Relic",
+    "slug": "newrelic",
+    "ats": "greenhouse",
+    "domain": "newrelic.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Cyderes",
+    "slug": "cyderes",
+    "ats": "lever",
+    "domain": "cyderes.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "100ms",
+    "slug": "100ms",
+    "ats": "lever",
+    "domain": "100ms.live",
+    "hq_country": "India"
   }
 ]
