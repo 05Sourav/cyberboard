@@ -935,5 +935,173 @@
     "ats": "lever",
     "domain": "100ms.live",
     "hq_country": "India"
+  },
+  {
+    "name": "Anaplan",
+    "slug": "anaplan",
+    "ats": "greenhouse",
+    "domain": "anaplan.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Tide",
+    "slug": "tide",
+    "ats": "greenhouse",
+    "domain": "tide.co",
+    "hq_country": "United Kingdom"
+  },
+  {
+    "name": "WPP",
+    "slug": "wpp",
+    "ats": "greenhouse",
+    "domain": "wpp.com",
+    "hq_country": "United Kingdom"
+  },
+  {
+    "name": "Galaxy Digital",
+    "slug": "galaxydigitalservices",
+    "ats": "greenhouse",
+    "domain": "galaxy.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Jensen Hughes",
+    "slug": "jensenhughes",
+    "ats": "greenhouse",
+    "domain": "jensenhughes.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "DeepIntent",
+    "slug": "deepintent",
+    "ats": "greenhouse",
+    "domain": "deepintent.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Fanatics",
+    "slug": "fanaticscommerce",
+    "ats": "greenhouse",
+    "domain": "fanaticsinc.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "AlphaSense",
+    "slug": "alphasense",
+    "ats": "greenhouse",
+    "domain": "alpha-sense.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Cerebras",
+    "slug": "cerebras",
+    "ats": "ashby",
+    "domain": "cerebras.ai",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Anyscale",
+    "slug": "anyscale",
+    "ats": "ashby",
+    "domain": "anyscale.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Cyberhaven",
+    "slug": "cyberhaven",
+    "ats": "ashby",
+    "domain": "cyberhaven.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Motive",
+    "slug": "gomotive",
+    "ats": "greenhouse",
+    "domain": "gomotive.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Thoropass",
+    "slug": "thoropass",
+    "ats": "greenhouse",
+    "domain": "thoropass.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Juniper Square",
+    "slug": "junipersquare",
+    "ats": "ashby",
+    "domain": "junipersquare.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Salesloft",
+    "slug": "salesloft",
+    "ats": "greenhouse",
+    "domain": "salesloft.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Extreme Networks",
+    "slug": "extremenetworks",
+    "ats": "lever",
+    "domain": "extremenetworks.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Matillion",
+    "slug": "matillion",
+    "ats": "lever",
+    "domain": "matillion.com",
+    "hq_country": "United Kingdom"
+  },
+  {
+    "name": "Menlo Security",
+    "slug": "menlosecurity",
+    "ats": "ashby",
+    "domain": "menlosecurity.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Zimperium",
+    "slug": "zimperium",
+    "ats": "lever",
+    "domain": "zimperium.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Aviatrix",
+    "slug": "aviatrix",
+    "ats": "greenhouse",
+    "domain": "aviatrix.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "BusPatrol",
+    "slug": "buspatrol",
+    "ats": "ashby",
+    "domain": "buspatrol.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Collinear AI",
+    "slug": "collinear-ai",
+    "ats": "ashby",
+    "domain": "collinear.ai",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Conviva",
+    "slug": "conviva",
+    "ats": "greenhouse",
+    "domain": "conviva.com",
+    "hq_country": "United States"
+  },
+  {
+    "name": "Neural Concept",
+    "slug": "neuralconcept",
+    "ats": "ashby",
+    "domain": "neuralconcept.com",
+    "hq_country": "Switzerland"
   }
 ]
