@@ -19,7 +19,7 @@ if hasattr(sys.stderr, 'reconfigure'):
 sys.path.insert(0, str(Path(__file__).parent))
 
 from filters import is_security
-from enrich import category_for, level_for
+from enrich import category_for, level_for, work_mode_for, countries_for, worldwide_flags
 
 JOBS_JSON_PATH = Path(__file__).parent / "roster" / "jobs.json"
 
@@ -98,6 +98,16 @@ def reclassify(dry_run: bool = True):
         else:
             new_cat = category_for(title, dept)
             new_level = level_for(title)
+            loc = j.get("location") or ""
+            # Preserve explicit ATS remote flag for Ashby/Lever when reclassifying stored rows
+            ats_remote_flag = (
+                True
+                if (j.get("work_mode") == "Remote" and j.get("source") in ("ashby", "lever"))
+                else None
+            )
+            new_work_mode = work_mode_for(loc, ats_remote_flag, title)
+            ctry = j.get("countries") or countries_for(loc)
+            new_ww, new_prob_ww = worldwide_flags(loc, new_work_mode, ctry)
             company_after[comp_name] += 1
             category_after[new_cat] += 1
 
@@ -110,6 +120,9 @@ def reclassify(dry_run: bool = True):
                 "title": title,
                 "category": new_cat,
                 "level": new_level,
+                "work_mode": new_work_mode,
+                "worldwide": new_ww,
+                "probably_worldwide": new_prob_ww,
                 "matched_keyword": kw,
             })
 
@@ -196,6 +209,9 @@ def reclassify(dry_run: bool = True):
                 client.table("jobs").update({
                     "category": item["category"],
                     "level": item["level"],
+                    "work_mode": item["work_mode"],
+                    "worldwide": item["worldwide"],
+                    "probably_worldwide": item["probably_worldwide"],
                 }).eq("id", job_id).execute()
             print("Supabase update complete.")
 

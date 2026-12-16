@@ -134,12 +134,27 @@ def countries_for(location: str) -> List[str]:
     return found
 
 
-def work_mode_for(location: str, remote_flag: Any) -> str:
+def work_mode_for(location: str, remote_flag: Any, title: str = "") -> str:
     loc = (location or "").lower()
-    if "hybrid" in loc:
+    # Ignore technical security phrases like "Remote Access / Desktop / Sensing" in job titles
+    t_clean = re.sub(r"\bremote\s+(?:access|desktop|sensing)\b", "", (title or "").lower())
+
+    # Hybrid wins if "hybrid" appears in location, title, or explicit ATS flag
+    if re.search(r"\bhybrid\b", loc) or re.search(r"\bhybrid\b", t_clean) or remote_flag == "hybrid":
         return "Hybrid"
-    if remote_flag is True or "remote" in loc or "anywhere" in loc or "virtual" in loc:
+
+    # Explicit "remote" text in location or title
+    if re.search(r"\bremote\b", loc) or re.search(r"\bremote\b", t_clean):
         return "Remote"
+
+    # An explicit office location without "remote" text must stay On-site even if ATS sets isRemote=True
+    if re.search(r"\boffice\b", loc):
+        return "On-site"
+
+    # Explicit ATS remote/workplace-type field
+    if remote_flag is True:
+        return "Remote"
+
     return "On-site"
 
 
@@ -183,8 +198,9 @@ def level_for(title: str) -> str:
 def enrich(job: Dict[str, Any]) -> Dict[str, Any]:
     """Enrich job dictionary with derived classification fields."""
     loc = job.get("location") or ""
+    title = job.get("title") or ""
     ctry = countries_for(loc)
-    mode = work_mode_for(loc, job.get("remote"))
+    mode = work_mode_for(loc, job.get("remote"), title)
     ww, prob_ww = worldwide_flags(loc, mode, ctry)
 
     job["countries"] = ctry

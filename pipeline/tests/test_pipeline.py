@@ -237,3 +237,24 @@ def test_category_for_audit_fixes_and_unchanged():
     assert category_for("Global Leader, Customer Engineering, Google Cloud Security", "") == "Leadership"
     # Department fallback still works when title alone has no category keyword
     assert category_for("Senior Specialist", "Cloud Security") == "Cloud Security"
+
+
+def test_work_mode_for_rules():
+    # "(APAC Remote)" in title -> Remote
+    assert work_mode_for("Hong Kong; Singapore; Taiwan", None, "AI Security Engineer (APAC Remote)") == "Remote"
+    # "Remote - New York" in location -> Remote
+    assert work_mode_for("Remote - New York", None, "Security Engineer") == "Remote"
+    # "Seattle Office" with no signal (even if ATS isRemote=True) -> On-site
+    assert work_mode_for("Seattle Office", None, "Senior Product Security Engineer") == "On-site"
+    assert work_mode_for("Seattle Office", True, "Senior Product Security Engineer") == "On-site"
+    # "Tokyo, Japan" with no signal -> On-site
+    assert work_mode_for("Tokyo, Japan", None, "Security Engineer") == "On-site"
+    # "Hybrid or Remote" -> Hybrid wins
+    assert work_mode_for("Hybrid or Remote", True, "Security Engineer") == "Hybrid"
+    assert work_mode_for("San Francisco, CA", True, "Security Engineer (Hybrid or Remote)") == "Hybrid"
+    # Explicit ATS remote flag -> Remote
+    assert work_mode_for("San Francisco, California", True, "Security Engineer") == "Remote"
+    # Ignore "Remote Access / Desktop / Sensing" in titles
+    assert work_mode_for("Austin, TX", None, "Remote Access Security Engineer") == "On-site"
+    assert work_mode_for("Austin, TX", None, "Remote Desktop Engineer") == "On-site"
+    assert work_mode_for("Austin, TX", None, "Remote Sensing Security Analyst") == "On-site"
