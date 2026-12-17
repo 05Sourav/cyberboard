@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { verifyAdminSession } from '@/lib/admin-auth'
-import { createServerClient } from '@/lib/supabase'
+import { createServerClient, fetchAllPages } from '@/lib/supabase'
 import { AdminDashboardClient } from './AdminDashboardClient'
 
 export const dynamic = 'force-dynamic'
@@ -14,17 +14,32 @@ export default async function AdminPage() {
   const supabase = createServerClient()
 
   // 1. Fetch companies
-  const { data: companies } = await supabase
-    .from('companies')
-    .select('id, name, slug, ats, domain, blocked')
-    .order('name', { ascending: true })
+  const companies = await fetchAllPages<{
+    id: string
+    name: string
+    slug: string
+    ats: string
+    domain: string | null
+    blocked: boolean
+  }>((from, to) =>
+    supabase
+      .from('companies')
+      .select('id, name, slug, ats, domain, blocked')
+      .order('name', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to)
+  )
 
   // 1b. Count companies with at least 1 active job
-  const { data: activeJobCompanies } = await supabase
-    .from('jobs')
-    .select('company_id')
-    .eq('status', 'active')
-  const companiesWithActiveJobs = new Set((activeJobCompanies || []).map((j: { company_id: string }) => j.company_id)).size
+  const activeJobCompanies = await fetchAllPages<{ company_id: string }>((from, to) =>
+    supabase
+      .from('jobs')
+      .select('company_id')
+      .eq('status', 'active')
+      .order('id', { ascending: true })
+      .range(from, to)
+  )
+  const companiesWithActiveJobs = new Set(activeJobCompanies.map((j) => j.company_id)).size
 
   // 2. Fetch promotions
   const { data: promotions } = await supabase
@@ -49,7 +64,7 @@ export default async function AdminPage() {
   return (
     <AdminDashboardClient
       adminEmail={auth.email || 'Admin'}
-      companies={companies || []}
+      companies={companies}
       companiesWithActiveJobs={companiesWithActiveJobs}
       promotions={promotions || []}
       removals={removals || []}

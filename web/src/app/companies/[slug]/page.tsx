@@ -2,7 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { createServerClient } from '@/lib/supabase'
+import { createServerClient, fetchAllPages } from '@/lib/supabase'
 import { JobCard } from '@/components/JobCard'
 import { CompanyLogo } from '@/components/CompanyLogo'
 import { dedupeJobs } from '@/lib/utils'
@@ -51,17 +51,22 @@ export default async function CompanyPage({ params }: Props) {
   }
 
   // 2. Fetch company active jobs
-  const { data: rawJobs } = await supabase
-    .from('jobs')
-    .select('*, promotions(id, tier, highlight, starts_at, ends_at)')
-    .eq('company_id', company.id)
-    .eq('status', 'active')
-    .order('first_seen', { ascending: false })
+  const rawJobs = await fetchAllPages<Record<string, unknown>>(async (from, to) => {
+    const { data, error } = await supabase
+      .from('jobs')
+      .select('*, promotions(id, tier, highlight, starts_at, ends_at)')
+      .eq('company_id', company.id)
+      .eq('status', 'active')
+      .order('first_seen', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, to)
+    return { data: data as Record<string, unknown>[] | null, error }
+  })
 
-  const jobs: Job[] = dedupeJobs((rawJobs || []).map((j: any) => ({
+  const jobs: Job[] = dedupeJobs(rawJobs.map((j) => ({
     ...j,
     companies: company,
-  })))
+  })) as unknown as Job[])
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-col w-full">

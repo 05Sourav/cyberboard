@@ -327,9 +327,26 @@ def test_physical_and_non_cyber_exclusions_quality_pass():
         "Security Engineer, Threat & Vulnerability Management",
         "Senior Product Security Engineer",
         "Detection Engineer",
+        "Director, Governance and Risk",
+        "Software Development Engineer 3, Governance, Risk and Compliance",
     ]:
         matched, _ = is_security(title, "")
         assert matched, f"Expected '{title}' to be kept."
+
+    # Department-only matches without a security keyword in the title must be excluded
+    dept_only_non_security = [
+        ("Senior Systems Administrator, Business Systems", "IT & Security"),
+        ("Staff Business Systems Analyst", "IT & Security"),
+        ("Cloud & Devops Engineer", "IT & Security"),
+        ("Senior IT Systems Engineer", "IT and Security"),
+        ("Compliance Analyst", "Information Security"),
+        ("AI & Automation Engineer", "Threat Intelligence & Cybersecurity"),
+        ("AI and Automation Engineer", "Threat Intelligence & Cybersecurity"),
+        ("Senior Principal Risk Analyst", "Security"),
+    ]
+    for title, dept in dept_only_non_security:
+        matched, _ = is_security(title, dept)
+        assert not matched, f"Expected '{title}' ({dept}) to be excluded without a security keyword in title."
 
 
 def test_india_city_variants_and_levels_and_work_mode():

@@ -26,6 +26,7 @@ SECURITY_PATTERNS = [
     r"\bblue team\b",
     r"\bdevsecops\b",
     r"\bdetection\b",
+    r"\bgovernance(?:,\s*risk\s*(?:and|&)\s*compliance|\s+and\s+risk)\b",
 ]
 
 # Excluded titles / phrases to reject physical security, non-infosec, sales, marketing, design, etc.
@@ -179,9 +180,9 @@ def is_security(title: str, department: str = "", explain: bool = False):
     if matched_kw:
         return (True, matched_kw, None) if explain else (True, matched_kw)
 
-    # 4. If not matched in title, check if department is explicitly security
-    if d and CLEAR_SECURITY_DEPTS.search(d):
+    # 4. Department fallback only for technical pre-sales / solutions roles in a security department
+    if d and CLEAR_SECURITY_DEPTS.search(d) and KEEP_SALES_TECH_ROLES.search(t):
         return (True, "department_security", None) if explain else (True, "department_security")
 
-    reason = "No security keyword in title or dedicated security department"
+    reason = "No security keyword in title"
     return (False, None, reason) if explain else (False, None)

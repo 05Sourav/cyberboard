@@ -21,13 +21,6 @@
     "hq_country": "United States"
   },
   {
-    "name": "Abnormal Security",
-    "slug": "abnormalsecurity",
-    "ats": "greenhouse",
-    "domain": "abnormalsecurity.com",
-    "hq_country": "United States"
-  },
-  {
     "name": "Datadog",
     "slug": "datadog",
     "ats": "greenhouse",

@@ -89,7 +89,7 @@ export async function GET(request: NextRequest) {
           q2 = q2.order('first_seen', { ascending: false })
         }
 
-        return q2
+        return q2.order('id', { ascending: true })
       }
 
       const CHUNK = 1000

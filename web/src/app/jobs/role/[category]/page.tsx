@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { createServerClient } from '@/lib/supabase'
+import { createServerClient, fetchAllPages } from '@/lib/supabase'
 import { JobCard } from '@/components/JobCard'
 import { dedupeJobs } from '@/lib/utils'
 import { ALL_CATEGORIES, Job } from '@/lib/types'
@@ -51,14 +51,20 @@ export default async function CategoryJobsPage({ params }: Props) {
   const title = resolveCategory(category)
   const supabase = createServerClient()
 
-  const { data: rawJobs } = await supabase
-    .from('jobs')
-    .select('*, companies(id, slug, name, domain, logo_url, hq_country), promotions(id, tier, highlight, starts_at, ends_at)')
-    .eq('status', 'active')
-    .eq('category', title)
-    .order('first_seen', { ascending: false })
+  const rawJobs = await fetchAllPages<Job>(async (from, to) => {
+    const { data, error } = await supabase
+      .from('jobs')
+      .select('*, companies!inner(id, slug, name, domain, logo_url, hq_country, created_at, blocked), promotions(id, tier, highlight, starts_at, ends_at)')
+      .eq('status', 'active')
+      .eq('companies.blocked', false)
+      .eq('category', title)
+      .order('first_seen', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, to)
+    return { data: data as unknown as Job[] | null, error }
+  })
 
-  const jobs: Job[] = dedupeJobs(rawJobs || [])
+  const jobs: Job[] = dedupeJobs(rawJobs)
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-col w-full">

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { sortMostRecentJobs, shouldLogApplyClick, computeBoardStats, formatSalary, dedupeJobs } from './utils.ts'
+import { fetchAllPages, warnIfPageLimitHit } from './supabase.ts'
 import type { Job } from './types.ts'
 
 function makeJob(id: string, companyId: string, timestamp: string): Job {
@@ -164,4 +165,39 @@ test('dedupeJobs: collapses Indian city aliases (Bangalore/Bengaluru, Gurgaon/Gu
   ]
   const deduped = dedupeJobs(jobs)
   assert.equal(deduped.length, 2)
+})
+
+test('fetchAllPages: paginates across multiple chunks until fewer than chunkSize rows return', async () => {
+  const totalRows = 2500
+  const calls: Array<[number, number]> = []
+  const rows = await fetchAllPages<number>(async (from, to) => {
+    calls.push([from, to])
+    const slice: number[] = []
+    for (let i = from; i <= Math.min(to, totalRows - 1); i++) {
+      slice.push(i)
+    }
+    return { data: slice, error: null }
+  }, 1000)
+
+  assert.equal(rows.length, 2500)
+  assert.deepEqual(calls, [
+    [0, 999],
+    [1000, 1999],
+    [2000, 2999],
+  ])
+})
+
+test('warnIfPageLimitHit: warns when an unpaginated query returns exactly 1,000 rows', () => {
+  const warnings: string[] = []
+  const origWarn = console.warn
+  console.warn = (...args: unknown[]) => warnings.push(args.join(' '))
+  try {
+    assert.equal(warnIfPageLimitHit(999, 'testQuery'), false)
+    assert.equal(warnIfPageLimitHit(1000, 'testQuery'), true)
+    assert.equal(warnings.length, 1)
+    assert.match(warnings[0], /testQuery/)
+    assert.match(warnings[0], /1000/)
+  } finally {
+    console.warn = origWarn
+  }
 })

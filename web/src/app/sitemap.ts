@@ -47,6 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .from('jobs')
         .select('category, countries, companies(slug)')
         .eq('status', 'active')
+        .order('id', { ascending: true })
         .range(offset, offset + 999)
       if (!batch || batch.length === 0) break
       activeJobs.push(...batch)

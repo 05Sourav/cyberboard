@@ -1,5 +1,5 @@
 import { unstable_cache } from 'next/cache'
-import { createServerClient, isSupabaseConfigured } from './supabase'
+import { createServerClient, fetchAllPages, isSupabaseConfigured } from './supabase'
 import { computeBoardStats, BoardStats } from './utils'
 import { Job } from './types'
 
@@ -13,25 +13,17 @@ async function fetchUncachedActiveJobs(): Promise<BoardStats<Job>> {
 
   try {
     const supabase = createServerClient()
-    const CHUNK = 1000
-    let allData: Job[] = []
-    let from = 0
-
-    while (true) {
+    const allData = await fetchAllPages<Job>(async (from, to) => {
       const { data, error } = await supabase
         .from('jobs')
         .select(JOB_CARD_SELECT)
         .eq('status', 'active')
         .eq('companies.blocked', false)
         .order('first_seen', { ascending: false })
-        .range(from, from + CHUNK - 1)
-
-      if (error) throw error
-      if (!data || data.length === 0) break
-      allData = allData.concat(data as unknown as Job[])
-      if (data.length < CHUNK) break
-      from += CHUNK
-    }
+        .order('id', { ascending: true })
+        .range(from, to)
+      return { data: data as unknown as Job[] | null, error }
+    })
 
     return computeBoardStats(allData)
   } catch (e) {
