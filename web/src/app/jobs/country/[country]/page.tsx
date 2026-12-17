@@ -48,8 +48,9 @@ export default async function CountryJobsPage({ params }: Props) {
 
   const { data: rawJobs } = await supabase
     .from('jobs')
-    .select('*, companies(id, slug, name, domain, logo_url, hq_country), promotions(id, tier, highlight, starts_at, ends_at)')
+    .select('*, companies!inner(id, slug, name, domain, logo_url, hq_country, created_at, blocked), promotions(id, tier, highlight, starts_at, ends_at)')
     .eq('status', 'active')
+    .eq('companies.blocked', false)
     .contains('countries', [formatted])
     .order('first_seen', { ascending: false })
 

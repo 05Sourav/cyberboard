@@ -305,3 +305,49 @@ def test_fetch_ashby_workplace_type_precedence(monkeypatch):
     jobs = fetch_ashby("dummy")
     modes = [enrich(j)["work_mode"] for j in jobs]
     assert modes == ["Hybrid", "Remote", "On-site", "Remote"]
+
+
+def test_physical_and_non_cyber_exclusions_quality_pass():
+    """Physical security, drafters, installers, HRIS, and product marketing must be excluded."""
+    should_exclude = [
+        ("Security Technology Field Technician/Installer", ""),
+        ("Associate Drafter - Security Technology", ""),
+        ("[쿠팡CFS] 물류센터 물리보안 담당자(Security&Loss Prevention)", ""),
+        ("Senior Manager, Logistics Security & Loss Prevention (West)", ""),
+        ("Senior HRIS Analyst (India/Philippines)", "Security"),
+        ("Product Marketig Manager, Network Security", "Security"),
+        ("CCTV Surveillance Operator", ""),
+    ]
+    for title, dept in should_exclude:
+        matched, _ = is_security(title, dept)
+        assert not matched, f"Expected '{title}' to be excluded, but was kept."
+
+    # Real cyber titles must still be kept
+    for title in [
+        "Security Engineer, Threat & Vulnerability Management",
+        "Senior Product Security Engineer",
+        "Detection Engineer",
+    ]:
+        matched, _ = is_security(title, "")
+        assert matched, f"Expected '{title}' to be kept."
+
+
+def test_india_city_variants_and_levels_and_work_mode():
+    """Indian city aliases, numeric level suffixes, and WFH/Anywhere work modes."""
+    for loc in [
+        "Bangalore, India", "Bengaluru", "Gurgaon, India", "Gurugram",
+        "Bombay", "Mumbai", "Madras", "Chennai", "Calcutta", "Kolkata",
+        "Pune", "Hyderabad", "Noida", "NCR", "New Delhi", "Delhi",
+    ]:
+        assert "India" in countries_for(loc), f"Expected India for '{loc}'"
+
+    assert level_for("Software Development Engineer 3, Infrastructure Security") == "Senior"
+    assert level_for("Threat Analyst 3") == "Senior"
+    assert level_for("Incident Response Consultant 3") == "Senior"
+    assert level_for("Fresher Security Analyst") == "Entry / Intern"
+    assert level_for("Security Engineer L1") == "Entry / Intern"
+
+    assert work_mode_for("Anywhere in South India", False, "Senior AI Security Researcher") == "Remote"
+    assert work_mode_for("WFH - India", False, "Security Engineer") == "Remote"
+    assert work_mode_for("Bangalore (Work from office)", True, "Security Engineer") == "On-site"
+    assert work_mode_for("Hybrid - Bangalore", False, "Detection Engineer") == "Hybrid"

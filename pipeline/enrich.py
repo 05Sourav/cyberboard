@@ -22,7 +22,11 @@ COUNTRIES = {
     "Spain": ["spain", "madrid", "barcelona", "valencia"],
     "Poland": ["poland", "warsaw", "krakow", "wroclaw", "gdansk"],
     "Israel": ["israel", "tel aviv", "herzliya", "haifa", "jerusalem"],
-    "India": ["india", "bangalore", "bengaluru", "pune", "hyderabad", "mumbai", "delhi", "gurgaon", "gurugram", "chennai", "noida", "kolkata"],
+    "India": [
+        "india", "bangalore", "bengaluru", "pune", "hyderabad", "mumbai", "bombay",
+        "delhi", "new delhi", "ncr", "gurgaon", "gurugram", "chennai", "madras",
+        "noida", "kolkata", "calcutta"
+    ],
     "Singapore": ["singapore"],
     "Australia": ["australia", "sydney", "melbourne", "canberra", "brisbane", "perth"],
     "Japan": ["japan", "tokyo", "osaka"],
@@ -101,8 +105,8 @@ LEVELS = [
     ("Executive", r"\b(ciso|chief|vp|vice president|head of)\b"),
     ("Manager / Director", r"\b(manager|director|lead)\b"),
     ("Principal / Staff", r"\b(principal|staff|distinguished|architect|fellow)\b"),
-    ("Senior", r"\b(senior|sr\.?|iii|iv|v)\b"),
-    ("Entry / Intern", r"\b(intern|internship|junior|jr\.?|graduate|associate|entry|apprentice|trainee|new grads?|early[- ]career|i)\b"),
+    ("Senior", r"\b(senior|sr\.?|iii|iv|v|l3|l4|sde[- ]?3|(?:engineer|analyst|researcher|consultant|specialist|scientist)[- ]?3)\b"),
+    ("Entry / Intern", r"\b(intern|internship|junior|jr\.?|graduate|associate|entry|apprentice|trainee|fresher|new grads?|early[- ]career|l1|i)\b"),
 ]
 
 
@@ -143,13 +147,17 @@ def work_mode_for(location: str, remote_flag: Any, title: str = "") -> str:
     if re.search(r"\bhybrid\b", loc) or re.search(r"\bhybrid\b", t_clean) or remote_flag == "hybrid":
         return "Hybrid"
 
-    # Explicit "remote" text in location or title
-    if re.search(r"\bremote\b", loc) or re.search(r"\bremote\b", t_clean):
+    # Explicit "remote" / WFH / Anywhere text in location or title
+    if re.search(r"\b(remote|wfh|work from home)\b", loc) or re.search(r"\b(remote|wfh|work from home)\b", t_clean):
         return "Remote"
 
-    # An explicit office location without "remote" text must stay On-site even if ATS sets isRemote=True
-    if re.search(r"\boffice\b", loc):
+    # Explicit office / WFO location without "remote" text must stay On-site even if ATS sets isRemote=True
+    if re.search(r"\b(office|wfo|work from office)\b", loc):
         return "On-site"
+
+    # "Anywhere in <Region>" without office keyword indicates Remote
+    if re.search(r"\banywhere\b", loc):
+        return "Remote"
 
     # Explicit ATS remote/workplace-type field
     if remote_flag is True:

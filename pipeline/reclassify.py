@@ -45,8 +45,14 @@ def reclassify(dry_run: bool = True):
     jobs_data = []
     if use_supabase:
         try:
-            res = client.table("jobs").select("*, companies(name, slug)").execute()
-            jobs_data = res.data or []
+            offset = 0
+            while True:
+                res = client.table("jobs").select("*, companies(name, slug)").range(offset, offset + 999).execute()
+                batch = res.data or []
+                jobs_data.extend(batch)
+                if len(batch) < 1000:
+                    break
+                offset += 1000
             print(f"Fetched {len(jobs_data)} jobs from Supabase.")
         except Exception as e:
             print(f"Supabase fetch failed: {e}. Falling back to jobs.json.")

@@ -38,6 +38,16 @@ EXCLUDE_PATTERNS = [
     r"\bsocial security\b",
     r"\bsecurity deposit\b",
     r"\bbuilding security\b",
+    r"\bloss prevention\b",
+    r"물리보안",
+    r"\bfield technician\b",
+    r"\binstaller\b",
+    r"\bdrafter\b",
+    r"\bsurveillance\b",
+    r"\bcctv\b",
+    r"\blocksmith\b",
+    r"\bfire alarm\b",
+    r"\baccess[- ]control (?:installer|technician)\b",
 
     # Clearance and facility / workplace ops / physical safety
     r"\bfacility security officer\b",
@@ -80,6 +90,7 @@ EXCLUDE_PATTERNS = [
     r"\bgraphic designer\b",
 
     # Marketing
+    r"\bproduct market(?:ing|ig)\b",
     r"\bproduct marketing\b",
     r"\bpmm\b",
     r"\bcontent marketer\b",
@@ -90,7 +101,7 @@ EXCLUDE_PATTERNS = [
     # Operations / Recruiting / HR / Finance / Legal unless technical security term
     r"(?<!security )\boperations analyst\b",
     r"\b(technical recruiter|recruiter|talent acquisition|sourcer)\b",
-    r"\b(hr generalist|hr manager|hr business partner|hrbp)\b",
+    r"\b(hris|hr generalist|hr manager|hr business partner|hrbp)\b",
     r"\b(legal counsel|paralegal|commercial counsel)\b",
     r"\b(executive assistant|office manager|workplace coordinator)\b",
 ]

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sortMostRecentJobs, shouldLogApplyClick, computeBoardStats } from './utils.ts'
+import { sortMostRecentJobs, shouldLogApplyClick, computeBoardStats, formatSalary, dedupeJobs } from './utils.ts'
 import type { Job } from './types.ts'
 
 function makeJob(id: string, companyId: string, timestamp: string): Job {
@@ -144,4 +144,24 @@ test('computeBoardStats: returns deduped active job count, distinct companies, a
   assert.equal(stats.total, 2, 'Total must equal deduped card count (2), not raw row count (3)')
   assert.equal(stats.companyCount, 2, 'Distinct company count must be 2')
   assert.deepEqual(stats.countryCounts, { 'United States': 1, Canada: 1 })
+})
+
+test('formatSalary: formats INR in Lakhs/Crores with rupee symbol instead of USD dollar sign', () => {
+  assert.equal(formatSalary(2500000, 5000000, 'INR', null), '₹25L – ₹50L')
+  assert.equal(formatSalary(1250000, 1800000, 'INR', null), '₹12.5L – ₹18L')
+  assert.equal(formatSalary(10000000, 15000000, 'INR', null), '₹1Cr – ₹1.5Cr')
+  assert.equal(formatSalary(120000, 160000, 'USD', null), '$120k – 160k')
+  assert.equal(formatSalary(null, null, null, null), null)
+})
+
+test('dedupeJobs: collapses Indian city aliases (Bangalore/Bengaluru, Gurgaon/Gurugram) for same company and title', () => {
+  const ts = '2026-11-22T15:39:58Z'
+  const jobs: Job[] = [
+    { ...makeJob('1', 'comp-a', ts), title: 'Security Engineer', location: 'Bangalore, India' },
+    { ...makeJob('2', 'comp-a', ts), title: 'Security Engineer', location: 'Bengaluru, India' },
+    { ...makeJob('3', 'comp-b', ts), title: 'SOC Analyst', location: 'Gurgaon, India' },
+    { ...makeJob('4', 'comp-b', ts), title: 'SOC Analyst', location: 'Gurugram, India' },
+  ]
+  const deduped = dedupeJobs(jobs)
+  assert.equal(deduped.length, 2)
 })

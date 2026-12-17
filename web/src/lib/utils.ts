@@ -57,11 +57,41 @@ export function formatSalary(
 ): string | null {
   if (text) return text
   if (!min && !max) return null
+
+  const curr = (currency || 'USD').toUpperCase()
+  if (curr === 'INR') {
+    const fmtInr = (n: number) => {
+      if (n >= 10_000_000) {
+        const cr = n / 10_000_000
+        return `${Number.isInteger(cr) ? cr : cr.toFixed(1)}Cr`
+      }
+      if (n >= 100_000) {
+        const lakh = n / 100_000
+        return `${Number.isInteger(lakh) ? lakh : lakh.toFixed(1)}L`
+      }
+      if (n >= 1000) return `${Math.round(n / 1000)}k`
+      return String(n)
+    }
+    if (min && max) return `₹${fmtInr(min)} – ₹${fmtInr(max)}`
+    if (min) return `₹${fmtInr(min)}+`
+    return null
+  }
+
   const fmt = (n: number) => {
     if (n >= 1000) return `${Math.round(n / 1000)}k`
     return String(n)
   }
-  const symbol = currency === 'GBP' ? '£' : currency === 'EUR' ? '€' : currency === 'CAD' ? 'CA$' : '$'
+  const symbolMap: Record<string, string> = {
+    GBP: '£',
+    EUR: '€',
+    CAD: 'CA$',
+    AUD: 'A$',
+    SGD: 'S$',
+    JPY: '¥',
+    CHF: 'CHF ',
+    USD: '$',
+  }
+  const symbol = symbolMap[curr] ?? `${curr} `
   if (min && max) return `${symbol}${fmt(min)} – ${fmt(max)}`
   if (min) return `${symbol}${fmt(min)}+`
   return null
@@ -247,6 +277,19 @@ export function countryFromTimezone(): string | null {
   }
 }
 
+/** Normalize Indian city name variants so dedupe treats Bangalore/Bengaluru etc. identically. */
+export function normalizeLocationForDedupe(location: string | null | undefined): string {
+  return (location || '')
+    .toLowerCase()
+    .trim()
+    .replace(/\bbangalore\b/g, 'bengaluru')
+    .replace(/\bgurgaon\b/g, 'gurugram')
+    .replace(/\bbombay\b/g, 'mumbai')
+    .replace(/\bmadras\b/g, 'chennai')
+    .replace(/\bcalcutta\b/g, 'kolkata')
+    .replace(/\bnew delhi\b/g, 'delhi')
+}
+
 /** Collapse duplicate job listings sharing company, title, and location into a single card. */
 export function dedupeJobs<
   T extends {
@@ -263,7 +306,7 @@ export function dedupeJobs<
   for (const job of jobs) {
     const comp = (job.company || job.company_id || job.companies?.slug || job.companies?.name || '').toLowerCase().trim()
     const title = (job.title || '').toLowerCase().trim()
-    const loc = (job.location || '').toLowerCase().trim()
+    const loc = normalizeLocationForDedupe(job.location)
     const key = `${comp}|${title}|${loc}`
 
     if (!seen.has(key)) {

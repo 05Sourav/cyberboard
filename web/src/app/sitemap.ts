@@ -40,10 +40,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const supabase = createServerClient()
-    const { data: activeJobs } = await supabase
-      .from('jobs')
-      .select('category, countries, companies(slug)')
-      .eq('status', 'active')
+    const activeJobs: Array<{ category: string | null; countries: string[] | null; companies: unknown }> = []
+    let offset = 0
+    while (true) {
+      const { data: batch } = await supabase
+        .from('jobs')
+        .select('category, countries, companies(slug)')
+        .eq('status', 'active')
+        .range(offset, offset + 999)
+      if (!batch || batch.length === 0) break
+      activeJobs.push(...batch)
+      if (batch.length < 1000) break
+      offset += 1000
+    }
 
     if (activeJobs && activeJobs.length > 0) {
       // 1. Tally categories
