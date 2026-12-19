@@ -1,6 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sortMostRecentJobs, shouldLogApplyClick, computeBoardStats, formatSalary, dedupeJobs } from './utils.ts'
+import {
+  sortMostRecentJobs,
+  shouldLogApplyClick,
+  analyzeApplyClickRequest,
+  classifyUaFamily,
+  hasSiteReferer,
+  computeBoardStats,
+  formatSalary,
+  dedupeJobs,
+} from './utils.ts'
 import { fetchAllPages, warnIfPageLimitHit } from './supabase.ts'
 import type { Job } from './types.ts'
 
@@ -200,4 +209,83 @@ test('warnIfPageLimitHit: warns when an unpaginated query returns exactly 1,000 
   } finally {
     console.warn = origWarn
   }
+})
+
+test('analyzeApplyClickRequest: normal click with referer logs, HEAD/prefetch/no-referer-cors skip, empty UA classified as bot', () => {
+  const chromeUa =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+
+  // Normal click with secruit.co referer
+  const normal = analyzeApplyClickRequest(
+    'GET',
+    new Headers({
+      'user-agent': chromeUa,
+      referer: 'https://secruit.co/companies/cloudflare',
+      'sec-fetch-user': '?1',
+      'sec-fetch-site': 'same-origin',
+      'sec-fetch-mode': 'navigate',
+    })
+  )
+  assert.equal(normal.skip, false)
+  assert.equal(normal.has_site_referer, true)
+  assert.equal(normal.sec_fetch_user, true)
+  assert.equal(normal.sec_fetch_site, 'same-origin')
+  assert.equal(normal.ua_family, 'chrome')
+  assert.equal(normal.user_agent, chromeUa)
+
+  // HEAD request does not log
+  const head = analyzeApplyClickRequest(
+    'HEAD',
+    new Headers({ 'user-agent': chromeUa, referer: 'https://secruit.co/' })
+  )
+  assert.equal(head.skip, true)
+
+  // Prefetch / prerender / next-router-prefetch headers do not log
+  assert.equal(
+    analyzeApplyClickRequest('GET', new Headers({ 'user-agent': chromeUa, 'sec-purpose': 'prefetch' })).skip,
+    true
+  )
+  assert.equal(
+    analyzeApplyClickRequest('GET', new Headers({ 'user-agent': chromeUa, purpose: 'prerender' })).skip,
+    true
+  )
+  assert.equal(
+    analyzeApplyClickRequest('GET', new Headers({ 'user-agent': chromeUa, 'next-router-prefetch': '1' })).skip,
+    true
+  )
+
+  // no-cors or cors with no referer does not log
+  assert.equal(
+    analyzeApplyClickRequest('GET', new Headers({ 'user-agent': chromeUa, 'sec-fetch-mode': 'no-cors' })).skip,
+    true
+  )
+  assert.equal(
+    analyzeApplyClickRequest('GET', new Headers({ 'user-agent': chromeUa, 'sec-fetch-mode': 'cors' })).skip,
+    true
+  )
+
+  // Empty UA on normal GET still logs, with ua_family = 'bot'
+  const emptyUa = analyzeApplyClickRequest('GET', new Headers())
+  assert.equal(emptyUa.skip, false)
+  assert.equal(emptyUa.ua_family, 'bot')
+  assert.equal(emptyUa.user_agent, null)
+
+  // user_agent truncated to 200 characters
+  const longUa = 'Mozilla/5.0 ' + 'x'.repeat(250)
+  assert.equal(
+    analyzeApplyClickRequest('GET', new Headers({ 'user-agent': longUa })).user_agent?.length,
+    200
+  )
+
+  // Referer host helper checks allowed hosts including Vercel env host
+  assert.equal(hasSiteReferer('https://www.secruit.co/'), true)
+  assert.equal(hasSiteReferer('https://example.com/'), false)
+  assert.equal(hasSiteReferer('https://preview-123.vercel.app/jobs', ['preview-123.vercel.app']), true)
+
+  // UA family classification
+  assert.equal(classifyUaFamily('Mozilla/5.0 Chrome/131.0 Safari/537.36 Edg/131.0'), 'edge')
+  assert.equal(classifyUaFamily('Mozilla/5.0 Version/17.0 Safari/605.1.15'), 'safari')
+  assert.equal(classifyUaFamily('Mozilla/5.0 Firefox/132.0'), 'firefox')
+  assert.equal(classifyUaFamily('axios/1.7.0'), 'bot')
+  assert.equal(classifyUaFamily('curl/8.7.1'), 'bot')
 })

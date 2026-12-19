@@ -1,12 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient, isSupabaseConfigured } from '@/lib/supabase'
-import { shouldLogApplyClick } from '@/lib/utils'
+import { analyzeApplyClickRequest } from '@/lib/utils'
 
-export async function GET(
+function getAllowedRefererHosts(): string[] {
+  return [
+    process.env.NEXT_PUBLIC_SITE_URL || '',
+    process.env.SITE_URL || '',
+    process.env.VERCEL_URL || '',
+    process.env.VERCEL_PROJECT_PRODUCTION_URL || '',
+  ].filter(Boolean)
+}
+
+async function handleGoRedirect(
   request: NextRequest,
   { params }: { params: Promise<{ jobId: string }> }
 ) {
   const { jobId } = await params
+  const analysis = analyzeApplyClickRequest(
+    request.method,
+    request.headers,
+    getAllowedRefererHosts()
+  )
 
   let applyUrl: string | null = null
 
@@ -22,13 +36,20 @@ export async function GET(
       if (job) {
         applyUrl = job.apply_url
 
-        // Log apply click event asynchronously (skip bots, missing UA, and prefetch)
-        if (shouldLogApplyClick(request.headers)) {
+        if (!analysis.skip) {
           try {
             await supabase.from('events').insert({
               kind: 'apply_click',
               job_id: job.id,
-              country: request.headers.get('x-vercel-ip-country') || request.headers.get('cf-ipcountry') || null,
+              country:
+                request.headers.get('x-vercel-ip-country') ||
+                request.headers.get('cf-ipcountry') ||
+                null,
+              has_site_referer: analysis.has_site_referer,
+              sec_fetch_user: analysis.sec_fetch_user,
+              sec_fetch_site: analysis.sec_fetch_site,
+              ua_family: analysis.ua_family,
+              user_agent: analysis.user_agent,
             })
           } catch {
             // Non-blocking telemetry
@@ -40,10 +61,22 @@ export async function GET(
     }
   }
 
-  if (applyUrl) {
-    return NextResponse.redirect(applyUrl, { status: 302 })
-  }
+  const target = applyUrl || new URL('/', request.url)
+  const response = NextResponse.redirect(target, { status: 302 })
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  return response
+}
 
-  // Fallback to homepage if job not found
-  return NextResponse.redirect(new URL('/', request.url), { status: 302 })
+export async function GET(
+  request: NextRequest,
+  context: { params: Promise<{ jobId: string }> }
+) {
+  return handleGoRedirect(request, context)
+}
+
+export async function HEAD(
+  request: NextRequest,
+  context: { params: Promise<{ jobId: string }> }
+) {
+  return handleGoRedirect(request, context)
 }

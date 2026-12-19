@@ -319,7 +319,103 @@ export function dedupeJobs<
 }
 
 const BOT_UA_RE =
-  /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|linkedinbot|slackbot|discordbot|whatsapp|curl|python-requests|headless/i
+  /bot|crawler|spider|slurp|preview|scan|monitor|headless|curl|wget|python|go-http|java|okhttp|axios|node-fetch|facebookexternalhit|whatsapp|telegram|slack|linkedin|twitter|discord|bingpreview|google-read-aloud|lighthouse/i
+
+export type UaFamily = 'bot' | 'chrome' | 'safari' | 'firefox' | 'edge' | 'other'
+
+/**
+ * Classify a user-agent string into a coarse family.
+ * Empty/missing UAs are treated as 'bot'.
+ */
+export function classifyUaFamily(uaHeader: string | null | undefined): UaFamily {
+  const ua = (uaHeader || '').trim()
+  if (!ua || BOT_UA_RE.test(ua)) {
+    return 'bot'
+  }
+  if (/\bedg(?:e|a|ios)?\//i.test(ua)) return 'edge'
+  if (/\b(?:chrome|crios)\//i.test(ua)) return 'chrome'
+  if (/\b(?:firefox|fxios)\//i.test(ua)) return 'firefox'
+  if (/\bsafari\//i.test(ua)) return 'safari'
+  return 'other'
+}
+
+/**
+ * Return true when the Referer header's hostname matches secruit.co, www.secruit.co,
+ * or any configured deployment host passed via extraHosts.
+ */
+export function hasSiteReferer(
+  referer: string | null | undefined,
+  extraHosts: string[] = []
+): boolean {
+  if (!referer) return false
+  try {
+    const host = new URL(referer).hostname.toLowerCase()
+    const allowed = new Set<string>(['secruit.co', 'www.secruit.co'])
+    for (const h of extraHosts) {
+      const trimmed = (h || '').trim().toLowerCase()
+      if (!trimmed) continue
+      try {
+        const parsed = trimmed.includes('://') ? new URL(trimmed).hostname : trimmed.split('/')[0]
+        if (parsed) allowed.add(parsed)
+      } catch {
+        // Ignore malformed host entry
+      }
+    }
+    return allowed.has(host)
+  } catch {
+    return false
+  }
+}
+
+export interface ApplyClickAnalysis {
+  skip: boolean
+  has_site_referer: boolean
+  sec_fetch_user: boolean
+  sec_fetch_site: string | null
+  ua_family: UaFamily
+  user_agent: string | null
+}
+
+/**
+ * Inspect an incoming /go/[jobId] request to decide whether to skip logging
+ * and extract diagnostic metadata for apply_click events.
+ * Always keeps redirects unaffected.
+ */
+export function analyzeApplyClickRequest(
+  method: string,
+  headers: { get(name: string): string | null },
+  extraHosts: string[] = []
+): ApplyClickAnalysis {
+  const referer = headers.get('referer')
+  const secFetchUserHeader = headers.get('sec-fetch-user')
+  const secFetchSiteHeader = headers.get('sec-fetch-site')
+  const secFetchMode = (headers.get('sec-fetch-mode') || '').toLowerCase()
+  const secPurpose = (headers.get('sec-purpose') || '').toLowerCase()
+  const purpose = (headers.get('purpose') || '').toLowerCase()
+  const nextRouterPrefetch = headers.get('next-router-prefetch')
+  const rawUa = headers.get('user-agent')
+
+  const isPrefetch =
+    secPurpose.includes('prefetch') ||
+    secPurpose.includes('prerender') ||
+    purpose.includes('prefetch') ||
+    purpose.includes('prerender') ||
+    nextRouterPrefetch !== null
+
+  const isNoRefererCors =
+    (secFetchMode === 'no-cors' || secFetchMode === 'cors') && !referer
+
+  const skip = method.toUpperCase() === 'HEAD' || isPrefetch || isNoRefererCors
+
+  return {
+    skip,
+    has_site_referer: hasSiteReferer(referer, extraHosts),
+    sec_fetch_user: secFetchUserHeader === '?1',
+    sec_fetch_site: secFetchSiteHeader || null,
+    ua_family: classifyUaFamily(rawUa),
+    user_agent: rawUa ? rawUa.slice(0, 200) : null,
+  }
+}
 
 /**
  * Determine whether an incoming /go/[jobId] request should be logged as an apply_click.
