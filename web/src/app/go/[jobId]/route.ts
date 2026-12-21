@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient, isSupabaseConfigured } from '@/lib/supabase'
 import { analyzeApplyClickRequest } from '@/lib/utils'
+import { verifyClickToken } from '@/lib/click-token'
 
 function getAllowedRefererHosts(): string[] {
   return [
@@ -16,6 +17,8 @@ async function handleGoRedirect(
   { params }: { params: Promise<{ jobId: string }> }
 ) {
   const { jobId } = await params
+  const clickToken = request.nextUrl.searchParams.get('v')
+  const jsVerified = verifyClickToken(jobId, clickToken)
   const analysis = analyzeApplyClickRequest(
     request.method,
     request.headers,
@@ -50,6 +53,7 @@ async function handleGoRedirect(
               sec_fetch_site: analysis.sec_fetch_site,
               ua_family: analysis.ua_family,
               user_agent: analysis.user_agent,
+              js_verified: jsVerified,
             })
           } catch {
             // Non-blocking telemetry
