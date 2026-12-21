@@ -74,6 +74,7 @@ export function NewsletterSignup({ variant = 'hero' }: NewsletterSignupProps) {
             <button
               type="submit"
               disabled={submitting}
+              data-umami-event="newsletter_signup"
               className={`min-h-[44px] bg-[#1B4F8F] text-white font-medium rounded-[6px] px-4 hover:bg-[#153e70] transition-colors whitespace-nowrap disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4F8F] ${
                 isCompact ? 'text-[13px]' : 'text-[14px]'
               }`}

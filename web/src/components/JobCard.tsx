@@ -51,7 +51,13 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
           {/* Job title & link */}
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-[16px] leading-snug md:leading-normal font-semibold text-[#0F1F2A] hover:text-[#1B4F8F] transition-colors line-clamp-2 md:line-clamp-none md:truncate">
-              <a href={`/go/${job.id}`} target="_blank" rel="nofollow noopener">
+              <a
+                href={`/go/${job.id}`}
+                target="_blank"
+                rel="nofollow noopener"
+                data-umami-event="apply_click"
+                data-umami-event-company={job.companies?.slug || ''}
+              >
                 {job.title}
               </a>
             </h3>
@@ -138,6 +144,8 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
           href={`/go/${job.id}`}
           target="_blank"
           rel="nofollow noopener"
+          data-umami-event="apply_click"
+          data-umami-event-company={job.companies?.slug || ''}
           className="bg-[#1B4F8F] text-white px-3 py-1.5 min-h-[36px] md:min-h-0 md:px-4 md:py-2 rounded-[4px] text-[13px] md:text-[14px] font-medium hover:bg-[#153e70] transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shadow-sm"
         >
           <span>Apply</span>
