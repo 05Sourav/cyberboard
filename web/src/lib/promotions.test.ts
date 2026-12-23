@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { partitionPromotedJobs, filterJobs } from './promotions.ts'
+import { partitionPromotedJobs, filterJobs, computeFacetedCounts } from './promotions.ts'
 import type { Job, FilterState } from './types.ts'
 
 function makeJob(id: string, companySlug: string, isPromoted = false, overrides: Partial<Job> = {}): Job {
@@ -150,4 +150,95 @@ test('filterJobs: filter mismatch is excluded so it is never pinned', () => {
   const { pinnedJobs } = partitionPromotedJobs(filtered)
   assert.equal(pinnedJobs.length, 1)
   assert.equal(pinnedJobs[0].id, '2', 'Only matching promoted job is pinned')
+})
+
+test('computeFacetedCounts: excludes own group selection, dedupes, and respects search + other filters', () => {
+  const now = Date.UTC(2026, 11, 23, 12, 0, 0)
+  const hoursAgo = (h: number) => new Date(now - h * 3600 * 1000).toISOString()
+
+  const jobs: Job[] = [
+    makeJob('1', 'comp-a', false, {
+      title: 'Cloud Security Engineer',
+      work_mode: 'Remote',
+      category: 'Cloud Security',
+      level: 'Senior',
+      countries: ['India'],
+      location: 'Bengaluru, India',
+      posted_at: hoursAgo(12),
+      salary_min: 3000000,
+    }),
+    // Duplicate of job 1 via Bangalore/Bengaluru alias — must collapse in counts
+    makeJob('1-dup', 'comp-a', false, {
+      title: 'Cloud Security Engineer',
+      work_mode: 'Remote',
+      category: 'Cloud Security',
+      level: 'Senior',
+      countries: ['India'],
+      location: 'Bangalore, India',
+      posted_at: hoursAgo(12),
+      salary_min: 3000000,
+    }),
+    makeJob('2', 'comp-b', false, {
+      title: 'Cloud Security Engineer',
+      work_mode: 'Hybrid',
+      category: 'Cloud Security',
+      level: 'Mid-level',
+      countries: ['India'],
+      location: 'Pune, India',
+      posted_at: hoursAgo(48),
+      salary_min: null,
+      salary_text: null,
+    }),
+    makeJob('3', 'comp-c', false, {
+      title: 'SOC Analyst',
+      work_mode: 'On-site',
+      category: 'SOC & Incident Response',
+      level: 'Entry / Intern',
+      countries: ['United States'],
+      location: 'Austin, TX',
+      posted_at: hoursAgo(200),
+      salary_min: 90000,
+    }),
+  ]
+
+  // With Remote selected, sibling Work Mode count for Hybrid must still show 1
+  const remoteFilters: FilterState = {
+    q: '',
+    country: 'India',
+    includeRemote: true,
+    category: ['Cloud Security'],
+    level: [],
+    workMode: ['Remote'],
+    posted: '',
+    salaryOnly: false,
+    sort: 'newest',
+    page: 1,
+  }
+
+  const faceted = computeFacetedCounts(jobs, remoteFilters, now)
+  assert.equal(faceted.sidebar['mode_Remote'], 1, 'Duplicate job 1-dup must be collapsed')
+  assert.equal(faceted.sidebar['mode_Hybrid'], 1, 'Sibling Hybrid count stays visible while Remote is selected')
+  assert.equal(faceted.sidebar['mode_On-site'], 0)
+  assert.equal(faceted.sidebar['cat_Cloud Security'], 1, 'Category count respects active workMode=Remote')
+  assert.equal(faceted.sidebar['cat_SOC & Incident Response'], 0)
+  assert.equal(faceted.sidebar['salary_disclosed'], 1)
+  assert.equal(faceted.sidebar['posted_1d'], 1)
+  assert.equal(faceted.sidebar['posted_3d'], 1)
+  assert.equal(faceted.sidebar['posted_'], 1)
+  assert.equal(faceted.countryCounts['India'], 1)
+  assert.equal(faceted.countryCounts['United States'] ?? 0, 0)
+
+  // Zero-result combination: search term matches nothing
+  const zeroFilters: FilterState = {
+    ...remoteFilters,
+    q: 'nonexistent-xyz-role',
+  }
+  const zeroFaceted = computeFacetedCounts(jobs, zeroFilters, now)
+  assert.equal(filterJobs(jobs, zeroFilters, now).length, 0)
+  assert.equal(zeroFaceted.sidebar['mode_Remote'], 0)
+  assert.equal(zeroFaceted.sidebar['mode_Hybrid'], 0)
+  assert.equal(zeroFaceted.sidebar['remote_open'], 0)
+  assert.equal(zeroFaceted.sidebar['salary_disclosed'], 0)
+  assert.equal(zeroFaceted.sidebar['posted_'], 0)
+  assert.equal(zeroFaceted.countryTotal, 0)
 })
