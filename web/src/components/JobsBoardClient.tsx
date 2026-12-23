@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { FilterState, Job } from '@/lib/types'
 import { parseFilters, serializeFilters, dedupeJobs, sortMostRecentJobs } from '@/lib/utils'
@@ -101,20 +101,27 @@ export function JobsBoardClient({
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
-  // Sync state changes to URL cleanly without router rendering collisions
+  // Sync filter changes to URL after render (never inside a setState updater)
+  const hasMountedRef = useRef(false)
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true
+      return
+    }
+    const qs = serializeFilters(filters)
+    const target = qs ? `/?${qs}` : '/'
+    const current = `${window.location.pathname}${window.location.search}`
+    if (target !== current) {
+      window.history.replaceState(null, '', target)
+    }
+  }, [filters])
+
   const updateFilters = (updated: Partial<FilterState>) => {
-    setFilters((prev) => {
-      const next = { ...prev, ...updated, page: 1 }
-      const qs = serializeFilters(next)
-      if (typeof window !== 'undefined') {
-        window.history.replaceState(null, '', qs ? `/?${qs}` : '/')
-      }
-      return next
-    })
+    setFilters((prev) => ({ ...prev, ...updated, page: 1 }))
   }
 
   const resetFilters = () => {
-    const defaultState: FilterState = {
+    setFilters({
       q: '',
       country: 'Anywhere',
       includeRemote: true,
@@ -125,11 +132,7 @@ export function JobsBoardClient({
       salaryOnly: false,
       sort: 'newest',
       page: 1,
-    }
-    setFilters(defaultState)
-    if (typeof window !== 'undefined') {
-      window.history.replaceState(null, '', '/')
-    }
+    })
   }
 
   // Single deduped source used by both list and faceted counts
@@ -473,7 +476,7 @@ export function JobsBoardClient({
             {/* Freshness Guarantee */}
             <div className="border-t border-[#D8E0E6] py-4 text-center mt-6">
               <p className="font-mono text-[12px] text-[#58697A] tracking-tight">
-                Checked daily, removed within 24 hours of the employer taking it down.
+                Checked daily. Direct apply links.
               </p>
             </div>
           </div>

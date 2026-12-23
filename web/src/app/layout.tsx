@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
               <p className="font-mono text-[12px] text-[#58697A] text-center sm:text-left">
-                Checked daily, removed within 24 hours of the employer taking it down. Salaries shown only when the employer publishes them.{' '}
+                Checked daily. Direct apply links. Salaries shown only when the employer publishes them.{' '}
                 <Link href="/remove" className="underline hover:text-[#0F1F2A]">
                   Want a company removed?
                 </Link>
