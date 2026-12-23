@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { createServerClient, fetchAllPages } from '@/lib/supabase'
 import { JobCard } from '@/components/JobCard'
+import { BrowseLinks } from '@/components/BrowseLinks'
 import { dedupeJobs } from '@/lib/utils'
 import { Job } from '@/lib/types'
 
@@ -62,6 +63,7 @@ export default async function CountryJobsPage({ params }: Props) {
   const jobs: Job[] = dedupeJobs(rawJobs)
 
   return (
+    <>
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-col w-full">
       <div className="mb-6">
         <Link href="/" className="text-[13px] text-[#1B4F8F] hover:underline font-mono">
@@ -96,5 +98,7 @@ export default async function CountryJobsPage({ params }: Props) {
         )}
       </div>
     </div>
+    <BrowseLinks />
+    </>
   )
 }

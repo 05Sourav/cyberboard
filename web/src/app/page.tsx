@@ -2,6 +2,7 @@ import React, { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { getActiveJobBoardData } from '@/lib/jobs-data'
 import { JobsBoardClient } from '@/components/JobsBoardClient'
+import { BrowseLinks } from '@/components/BrowseLinks'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,12 +21,15 @@ export default async function HomePage() {
   const initialSeed = Math.random()
 
   return (
-    <Suspense fallback={<div className="p-12 text-center text-[#58697A]">Loading cybersecurity roles...</div>}>
-      <JobsBoardClient
-        initialJobs={data.jobs}
-        initialCountryCounts={data.countryCounts}
-        initialSeed={initialSeed}
-      />
-    </Suspense>
+    <>
+      <Suspense fallback={<div className="p-12 text-center text-[#58697A]">Loading cybersecurity roles...</div>}>
+        <JobsBoardClient
+          initialJobs={data.jobs}
+          initialCountryCounts={data.countryCounts}
+          initialSeed={initialSeed}
+        />
+      </Suspense>
+      <BrowseLinks />
+    </>
   )
 }

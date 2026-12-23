@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import { createServerClient, fetchAllPages } from '@/lib/supabase'
 import { JobCard } from '@/components/JobCard'
 import { CompanyLogo } from '@/components/CompanyLogo'
+import { BrowseLinks } from '@/components/BrowseLinks'
 import { dedupeJobs } from '@/lib/utils'
 import { Job } from '@/lib/types'
 
@@ -69,6 +70,7 @@ export default async function CompanyPage({ params }: Props) {
   })) as unknown as Job[])
 
   return (
+    <>
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-col w-full">
       <div className="mb-6">
         <Link href="/" className="text-[13px] text-[#1B4F8F] hover:underline font-mono">
@@ -140,5 +142,7 @@ export default async function CompanyPage({ params }: Props) {
         )}
       </div>
     </div>
+    <BrowseLinks />
+    </>
   )
 }
