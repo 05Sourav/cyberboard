@@ -19,7 +19,7 @@ if hasattr(sys.stderr, 'reconfigure'):
 sys.path.insert(0, str(Path(__file__).parent))
 
 from filters import is_security
-from enrich import category_for, level_for, work_mode_for, countries_for, worldwide_flags
+from enrich import category_for, level_for, work_mode_for, countries_for, worldwide_flags, normalize_location
 from fetchers import fetch_ashby
 
 JOBS_JSON_PATH = Path(__file__).parent / "roster" / "jobs.json"
@@ -120,7 +120,8 @@ def reclassify(dry_run: bool = True):
         else:
             new_cat = category_for(title, dept)
             new_level = level_for(title)
-            loc = j.get("location") or ""
+            raw_loc = j.get("location") or ""
+            new_loc = normalize_location(raw_loc)
             comp_slug = (j.get("companies") or {}).get("slug") or j.get("company_slug") or ""
             ext_id = str(j.get("external_id") or "")
             if (comp_slug, ext_id) in ashby_remote_map:
@@ -129,25 +130,46 @@ def reclassify(dry_run: bool = True):
                 ats_remote_flag = True
             else:
                 ats_remote_flag = None
-            new_work_mode = work_mode_for(loc, ats_remote_flag, title)
-            ctry = j.get("countries") or countries_for(loc)
-            new_ww, new_prob_ww = worldwide_flags(loc, new_work_mode, ctry)
+            new_work_mode = work_mode_for(new_loc, ats_remote_flag, title)
+            ctry = countries_for(new_loc)
+            new_ww, new_prob_ww = worldwide_flags(new_loc, new_work_mode, ctry)
             company_after[comp_name] += 1
             category_after[new_cat] += 1
 
             if new_cat == "Other Security":
                 kept_other_security.append((comp_name, title))
 
+            changed_fields = []
+            if new_loc != raw_loc:
+                changed_fields.append("location")
+            if list(ctry) != list(j.get("countries") or []):
+                changed_fields.append("countries")
+            if new_prob_ww != bool(j.get("probably_worldwide")):
+                changed_fields.append("probably_worldwide")
+            if new_ww != bool(j.get("worldwide")):
+                changed_fields.append("worldwide")
+            if new_work_mode != (j.get("work_mode") or "On-site"):
+                changed_fields.append("work_mode")
+            if new_cat != (j.get("category") or "Other Security"):
+                changed_fields.append("category")
+            if new_level != (j.get("level") or "Mid-level"):
+                changed_fields.append("level")
+
             to_update.append({
                 "job": j,
                 "company": comp_name,
                 "title": title,
+                "raw_location": raw_loc,
+                "location": new_loc,
+                "countries": ctry,
+                "raw_countries": list(j.get("countries") or []),
                 "category": new_cat,
                 "level": new_level,
                 "work_mode": new_work_mode,
                 "worldwide": new_ww,
                 "probably_worldwide": new_prob_ww,
                 "matched_keyword": kw,
+                "changed_fields": changed_fields,
             })
 
     # Summary calculations
@@ -212,6 +234,42 @@ def reclassify(dry_run: bool = True):
     if len(kept_other_security) > 10:
         print(f"  ... and {len(kept_other_security) - 10} more.")
 
+    changed_items = [item for item in to_update if item["changed_fields"]]
+    changed_active = [item for item in changed_items if (item["job"].get("status") or "active") == "active"]
+    field_change_counts = Counter()
+    active_field_change_counts = Counter()
+    for item in changed_items:
+        is_active = (item["job"].get("status") or "active") == "active"
+        for f in item["changed_fields"]:
+            field_change_counts[f] += 1
+            if is_active:
+                active_field_change_counts[f] += 1
+
+    print("\n" + "=" * 70)
+    print("Field Diff Summary (All vs Active)")
+    print("=" * 70)
+    print(f"Total rows with >=1 field change: {len(changed_items)} (active: {len(changed_active)})")
+    for f in ("location", "countries", "probably_worldwide", "worldwide", "work_mode", "category", "level"):
+        print(f"  {f:<20}: {field_change_counts[f]:4d} total | {active_field_change_counts[f]:4d} active")
+
+    loc_samples = [i for i in changed_active if "location" in i["changed_fields"]][:10]
+    if loc_samples:
+        print("\nSample active location changes:")
+        for s in loc_samples:
+            print(f"  [{s['company']}] {s['raw_location']!r} -> {s['location']!r}")
+
+    ctry_samples = [i for i in changed_active if "countries" in i["changed_fields"]][:10]
+    if ctry_samples:
+        print("\nSample active countries changes:")
+        for s in ctry_samples:
+            print(f"  [{s['company']}] ({s['location']!r}) {s['raw_countries']} -> {s['countries']}")
+
+    pww_samples = [i for i in changed_active if "probably_worldwide" in i["changed_fields"]][:10]
+    if pww_samples:
+        print("\nSample active probably_worldwide changes:")
+        for s in pww_samples:
+            print(f"  [{s['company']}] {s['location']!r}: {bool(s['job'].get('probably_worldwide'))} -> {s['probably_worldwide']}")
+
     # 4. If APPLY mode, write changes
     if not dry_run:
         print("\n" + "=" * 70)
@@ -220,17 +278,21 @@ def reclassify(dry_run: bool = True):
 
         # Update Supabase if available
         if use_supabase and client:
-            print("Updating Supabase database rows...")
+            print(f"Updating Supabase database rows ({len(to_exclude)} excluded, {len(changed_items)} changed)...")
             for item in to_exclude:
                 job_id = item["job"]["id"]
+                if item["job"].get("status") == "excluded" and item["job"].get("exclusion_reason") == item["reason"]:
+                    continue
                 client.table("jobs").update({
                     "status": "excluded",
                     "exclusion_reason": item["reason"]
                 }).eq("id", job_id).execute()
 
-            for item in to_update:
+            for item in changed_items:
                 job_id = item["job"]["id"]
                 client.table("jobs").update({
+                    "location": item["location"],
+                    "countries": item["countries"],
                     "category": item["category"],
                     "level": item["level"],
                     "work_mode": item["work_mode"],
@@ -244,7 +306,13 @@ def reclassify(dry_run: bool = True):
         updated_jobs_json = []
         for item in to_update:
             j = item["job"]
-            j["status"] = "active"
+            if not j.get("status") or j.get("status") == "excluded":
+                j["status"] = "active"
+            j["location"] = item["location"]
+            j["countries"] = item["countries"]
+            j["work_mode"] = item["work_mode"]
+            j["worldwide"] = item["worldwide"]
+            j["probably_worldwide"] = item["probably_worldwide"]
             j["category"] = item["category"]
             j["level"] = item["level"]
             j["matched_keyword"] = item["matched_keyword"]
