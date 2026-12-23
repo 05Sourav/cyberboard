@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `${title} Jobs`,
-    description: `Browse ${jobCount} verified ${title} positions across global cybersecurity employers. Link-out directly to official applications.`,
+    description: `Browse ${jobCount} ${title} roles currently open. Link-out directly to official applications.`,
     robots: {
       index: isIndexed,
       follow: true,
@@ -86,8 +86,16 @@ export default async function CategoryJobsPage({ params }: Props) {
           {title} Jobs
         </h1>
         <p className="text-[14px] text-[#58697A] mt-1">
-          {jobs.length} verified {title} {jobs.length === 1 ? 'position' : 'positions'} currently active across verified employers.
+          {jobs.length} {title} {jobs.length === 1 ? 'role' : 'roles'} currently open.
         </p>
+        <div className="mt-4">
+          <Link
+            href={`/?category=${encodeURIComponent(title)}`}
+            className="inline-flex items-center gap-1.5 bg-white border border-[#D8E0E6] text-[#0F1F2A] hover:border-[#1B4F8F] hover:text-[#1B4F8F] rounded-[6px] px-3.5 py-2 text-[13px] font-medium transition-colors shadow-xs"
+          >
+            <span>Filter by country, level or remote</span>
+          </Link>
+        </div>
       </div>
 
       <div className="space-y-2">

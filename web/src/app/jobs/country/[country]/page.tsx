@@ -15,7 +15,11 @@ interface Props {
 
 function formatCountryName(param: string): string {
   const decoded = decodeURIComponent(param).replace(/-/g, ' ')
-  return decoded.charAt(0).toUpperCase() + decoded.slice(1)
+  return decoded
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -34,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `Cybersecurity Jobs in ${formatted}`,
-    description: `Browse ${jobCount} verified cybersecurity job openings in ${formatted}. Filter by specialization, seniority, and salary.`,
+    description: `Browse ${jobCount} cybersecurity roles currently open in ${formatted}. Filter by specialization, seniority, and salary.`,
     robots: {
       index: isIndexed,
       follow: true,
@@ -81,8 +85,16 @@ export default async function CountryJobsPage({ params }: Props) {
           Cybersecurity Jobs in {formatted}
         </h1>
         <p className="text-[14px] text-[#58697A] mt-1">
-          {jobs.length} verified cybersecurity {jobs.length === 1 ? 'position' : 'positions'} currently open in {formatted}.
+          {jobs.length} cybersecurity {jobs.length === 1 ? 'role' : 'roles'} currently open in {formatted}.
         </p>
+        <div className="mt-4">
+          <Link
+            href={`/?country=${encodeURIComponent(formatted)}`}
+            className="inline-flex items-center gap-1.5 bg-white border border-[#D8E0E6] text-[#0F1F2A] hover:border-[#1B4F8F] hover:text-[#1B4F8F] rounded-[6px] px-3.5 py-2 text-[13px] font-medium transition-colors shadow-xs"
+          >
+            <span>Filter by role, level or remote</span>
+          </Link>
+        </div>
       </div>
 
       <div className="space-y-2">
