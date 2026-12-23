@@ -7,7 +7,7 @@ from typing import List, Dict, Any, Tuple, Optional
 
 COUNTRIES = {
     "United States": [
-        "united states", "usa", "u.s.", "u.s.a", "us-", "new york", "san francisco", "austin", "seattle", "boston",
+        "united states", "usa", "u.s.", "u.s", "u.s.a", "us", "us-", "new york", "san francisco", "austin", "seattle", "boston",
         "chicago", "denver", "atlanta", "washington, dc", "washington dc", "los angeles", "san jose",
         "mountain view", "palo alto", "dallas", "houston", "miami", "reston", "mclean", "arlington, va",
         "remote - us", "remote, us", "us remote", "remote us", "remote - usa", "remote, usa",
@@ -175,10 +175,59 @@ def worldwide_flags(location: str, mode: str, countries_found: List[str]) -> Tup
         "global" in loc or "worldwide" in loc or "anywhere" in loc or loc.strip() in ("remote", "virtual", "remote / virtual")
     )
 
-    # Probably worldwide: Remote role where no specific target country was identified
-    is_probably_worldwide = is_remote and (len(countries_found) == 0 or is_worldwide)
+    # Probably worldwide: only when explicitly worldwide/global/anywhere/purely remote
+    is_probably_worldwide = is_worldwide
 
     return is_worldwide, is_probably_worldwide
+
+
+_LOCATION_SEGMENT_RE = re.compile(r"([;|/])")
+_CITY_REPLACEMENTS = [
+    (re.compile(r"\bbangalore\b", re.I), "Bengaluru"),
+    (re.compile(r"\bgurgaon\b", re.I), "Gurugram"),
+    (re.compile(r"\bbombay\b", re.I), "Mumbai"),
+    (re.compile(r"\bmadras\b", re.I), "Chennai"),
+    (re.compile(r"\bcalcutta\b", re.I), "Kolkata"),
+    (re.compile(r"\bnew delhi\b", re.I), "Delhi"),
+]
+_COUNTRY_SUFFIX_REPLACEMENTS = [
+    (re.compile(r",\s*IND\b\.?", re.I), ", India"),
+    (re.compile(r",\s*U\.S\.A\.?(?=$|\s*[;|/()])", re.I), ", United States"),
+    (re.compile(r",\s*USA\b\.?", re.I), ", United States"),
+    (re.compile(r",\s*U\.S\.?(?=$|\s*[;|/()])", re.I), ", United States"),
+    (re.compile(r",\s*UK\b\.?", re.I), ", United Kingdom"),
+]
+
+
+def normalize_location(location: str) -> str:
+    """Normalize raw ATS location strings for clean, consistent display while preserving separators and qualifiers."""
+    if not location:
+        return ""
+    loc = re.sub(r"\s+", " ", location).strip()
+    loc = re.sub(r"[\s,;:|/-]+$", "", loc).strip()
+    if not loc:
+        return ""
+
+    parts = _LOCATION_SEGMENT_RE.split(loc)
+    normalized_parts: List[str] = []
+    for part in parts:
+        if part in (";", "|", "/"):
+            sep = " / " if part == "/" else f"{part} "
+            normalized_parts.append(sep)
+            continue
+        seg = part.strip()
+        if not seg:
+            continue
+        for pat, repl in _CITY_REPLACEMENTS:
+            seg = pat.sub(repl, seg)
+        for pat, repl in _COUNTRY_SUFFIX_REPLACEMENTS:
+            seg = pat.sub(repl, seg)
+        seg = re.sub(r"\s+", " ", seg).strip()
+        normalized_parts.append(seg)
+
+    out = "".join(normalized_parts)
+    out = re.sub(r"\s+", " ", out).strip()
+    return re.sub(r"[\s,;:|/-]+$", "", out).strip()
 
 
 def _match_category(text: str) -> Optional[str]:
@@ -205,12 +254,14 @@ def level_for(title: str) -> str:
 
 def enrich(job: Dict[str, Any]) -> Dict[str, Any]:
     """Enrich job dictionary with derived classification fields."""
-    loc = job.get("location") or ""
+    raw_loc = job.get("location") or ""
+    loc = normalize_location(raw_loc)
     title = job.get("title") or ""
     ctry = countries_for(loc)
     mode = work_mode_for(loc, job.get("remote"), title)
     ww, prob_ww = worldwide_flags(loc, mode, ctry)
 
+    job["location"] = loc
     job["countries"] = ctry
     job["work_mode"] = mode
     job["worldwide"] = ww

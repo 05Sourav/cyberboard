@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createServerClient()
   const { data: company } = await supabase
     .from('companies')
-    .select('name')
+    .select('id, name')
     .eq('slug', slug)
     .eq('blocked', false)
     .maybeSingle()
@@ -29,9 +29,35 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: 'Company Not Found' }
   }
 
+  const rawJobs = await fetchAllPages<Record<string, unknown>>(async (from, to) => {
+    const { data, error } = await supabase
+      .from('jobs')
+      .select('id, title, location, company_id')
+      .eq('company_id', company.id)
+      .eq('status', 'active')
+      .order('first_seen', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, to)
+    return { data: data as Record<string, unknown>[] | null, error }
+  })
+
+  const dedupedCount = dedupeJobs(
+    rawJobs.map((j) => ({
+      ...j,
+      companies: company,
+    })) as unknown as Job[]
+  ).length
+
   return {
     title: `${company.name} cybersecurity jobs`,
     description: `Open cybersecurity roles at ${company.name} listed directly from their company career page on Secruit.`,
+    alternates: {
+      canonical: `/companies/${slug}`,
+    },
+    robots: {
+      index: dedupedCount >= 5,
+      follow: true,
+    },
   }
 }
 

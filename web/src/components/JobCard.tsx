@@ -21,6 +21,7 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
     job.salary_text
   )
   const isJobNew = isNew(job.first_seen, LAUNCH_DATE, job.companies?.created_at)
+  const displayTimestamp = job.posted_at || job.first_seen
 
   // Container styling based on promotion tier
   let containerClasses =
@@ -129,9 +130,9 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
               Salary not disclosed
             </span>
           )}
-          {job.posted_at ? (
+          {displayTimestamp ? (
             <span className="font-mono text-[11px] md:text-[12px] text-[#58697A] whitespace-nowrap">
-              {timeAgo(job.posted_at)}
+              {timeAgo(displayTimestamp)}
             </span>
           ) : null}
         </div>

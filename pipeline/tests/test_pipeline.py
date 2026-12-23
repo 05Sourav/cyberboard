@@ -13,6 +13,7 @@ from pipeline.enrich import (
     worldwide_flags,
     category_for,
     level_for,
+    normalize_location,
     enrich,
 )
 
@@ -368,3 +369,32 @@ def test_india_city_variants_and_levels_and_work_mode():
     assert work_mode_for("WFH - India", False, "Security Engineer") == "Remote"
     assert work_mode_for("Bangalore (Work from office)", True, "Security Engineer") == "On-site"
     assert work_mode_for("Hybrid - Bangalore", False, "Detection Engineer") == "Hybrid"
+
+
+def test_us_remote_detection_and_probably_worldwide_strict():
+    """Remote (US) and US - Remote detect United States and are NOT probably_worldwide;
+    unlisted remote regions are NOT probably_worldwide, while Remote/Worldwide are.
+    """
+    for loc in ("Remote (US)", "US - Remote", "Remote in the US", "Remote (U.S.)"):
+        assert countries_for(loc) == ["United States"], f"Expected United States for '{loc}'"
+        res = enrich({"title": "Security Engineer", "location": loc, "remote": True})
+        assert res["probably_worldwide"] is False, f"Expected probably_worldwide=False for '{loc}'"
+
+    assert worldwide_flags("Remote - Mexico", "Remote", []) == (False, False)
+    assert worldwide_flags("North America", "Remote", []) == (False, False)
+    assert worldwide_flags("Remote (West Coast)", "Remote", []) == (False, False)
+    assert worldwide_flags("Remote", "Remote", []) == (True, True)
+    assert worldwide_flags("Worldwide", "Remote", []) == (True, True)
+
+
+def test_normalize_location_canonical():
+    """normalize_location standardizes Indian cities, country suffixes, and whitespace while keeping separators."""
+    assert normalize_location("Bangalore, IND") == "Bengaluru, India"
+    assert normalize_location("Bengaluru, India") == "Bengaluru, India"
+    assert normalize_location("Gurgaon, IND") == "Gurugram, India"
+    assert normalize_location("New Delhi, India") == "Delhi, India"
+    assert normalize_location("Austin, TX, USA") == "Austin, TX, United States"
+    assert normalize_location("San Francisco, CA, U.S.") == "San Francisco, CA, United States"
+    assert normalize_location("London, UK") == "London, United Kingdom"
+    assert normalize_location("Remote (US) ;  Bangalore, IND / London, UK  ") == "Remote (US); Bengaluru, India / London, United Kingdom"
+    assert normalize_location("  Remote   -   US , ") == "Remote - US"

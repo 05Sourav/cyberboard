@@ -39,6 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `Cybersecurity Jobs in ${formatted}`,
     description: `Browse ${jobCount} cybersecurity roles currently open in ${formatted}. Filter by specialization, seniority, and salary.`,
+    alternates: {
+      canonical: `/jobs/country/${country}`,
+    },
     robots: {
       index: isIndexed,
       follow: true,

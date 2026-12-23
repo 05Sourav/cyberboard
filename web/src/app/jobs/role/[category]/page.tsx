@@ -40,6 +40,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${title} Jobs`,
     description: `Browse ${jobCount} ${title} roles currently open. Link-out directly to official applications.`,
+    alternates: {
+      canonical: `/jobs/role/${category}`,
+    },
     robots: {
       index: isIndexed,
       follow: true,

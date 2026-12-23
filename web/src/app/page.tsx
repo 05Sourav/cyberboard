@@ -8,12 +8,16 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { total, companyCount } = await getActiveJobBoardData()
-  if (total > 0) {
-    return {
-      description: `Secruit is a cybersecurity job board listing ${total} open roles from ${companyCount} company career pages.`,
-    }
+  return {
+    ...(total > 0
+      ? {
+          description: `Secruit is a cybersecurity job board listing ${total} open roles from ${companyCount} company career pages.`,
+        }
+      : {}),
+    alternates: {
+      canonical: '/',
+    },
   }
-  return {}
 }
 
 export default async function HomePage() {

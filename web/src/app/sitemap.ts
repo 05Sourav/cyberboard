@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next'
 import { createServerClient } from '@/lib/supabase'
 import { siteConfig } from '@/config/site'
+import { dedupeJobs } from '@/lib/utils'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteConfig.url
@@ -40,22 +41,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const supabase = createServerClient()
-    const activeJobs: Array<{ category: string | null; countries: string[] | null; companies: unknown }> = []
+    const activeJobs: Array<{
+      id: string
+      title: string
+      location: string | null
+      company_id: string
+      posted_at: string | null
+      first_seen: string
+      category: string | null
+      countries: string[] | null
+      companies: { slug: string; name: string; blocked: boolean } | null
+    }> = []
     let offset = 0
     while (true) {
       const { data: batch } = await supabase
         .from('jobs')
-        .select('category, countries, companies(slug)')
+        .select('id, title, location, company_id, posted_at, first_seen, category, countries, companies!inner(slug, name, blocked)')
         .eq('status', 'active')
+        .eq('companies.blocked', false)
         .order('id', { ascending: true })
         .range(offset, offset + 999)
       if (!batch || batch.length === 0) break
-      activeJobs.push(...batch)
+      activeJobs.push(...(batch as unknown as typeof activeJobs))
       if (batch.length < 1000) break
       offset += 1000
     }
 
-    if (activeJobs && activeJobs.length > 0) {
+    const dedupedJobs = dedupeJobs(activeJobs)
+
+    if (dedupedJobs.length > 0) {
       // 1. Tally categories
       const catCounts: Record<string, number> = {}
       // 2. Tally countries
@@ -63,7 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // 3. Tally companies
       const companyCounts: Record<string, number> = {}
 
-      for (const job of activeJobs) {
+      for (const job of dedupedJobs) {
         if (job.category) {
           catCounts[job.category] = (catCounts[job.category] || 0) + 1
         }
@@ -72,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             countryCounts[c] = (countryCounts[c] || 0) + 1
           }
         }
-        const comp = job.companies as any
+        const comp = job.companies
         if (comp?.slug) {
           companyCounts[comp.slug] = (companyCounts[comp.slug] || 0) + 1
         }
