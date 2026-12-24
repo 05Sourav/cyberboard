@@ -105,45 +105,47 @@ export default async function CompanyPage({ params }: Props) {
       </div>
 
       {/* Company Header Card */}
-      <div className="bg-white border border-[#D8E0E6] rounded-xl p-6 sm:p-8 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-xs">
-        <div className="flex items-center gap-4">
+      <div className="bg-white border border-[#D8E0E6] rounded-xl p-5 sm:p-8 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 shadow-xs">
+        <div className="flex items-start sm:items-center gap-4 min-w-0 w-full sm:w-auto flex-1">
           <CompanyLogo
             name={company.name}
             slug={company.slug}
             domain={company.domain}
             size="lg"
           />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-[26px] font-bold text-[#0F1F2A]">{company.name}</h1>
-              <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#EBF7F0] text-[#0B7A4B] font-semibold">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <h1 className="text-[22px] sm:text-[26px] leading-tight font-bold text-[#0F1F2A] break-words">
+                {company.name}
+              </h1>
+              <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#EBF7F0] text-[#0B7A4B] font-semibold shrink-0">
                 Verified
               </span>
             </div>
-            <div className="flex items-center gap-3 text-[14px] text-[#58697A] mt-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#58697A] mt-1.5 min-w-0">
               {company.domain && (
                 <a
                   href={`https://${company.domain}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#1B4F8F] underline"
+                  className="hover:text-[#1B4F8F] underline break-all min-w-0"
                 >
                   {company.domain}
                 </a>
               )}
               {company.hq_country && (
                 <>
-                  <span>·</span>
+                  {company.domain && <span aria-hidden="true">·</span>}
                   <span>HQ: {company.hq_country}</span>
                 </>
               )}
-              <span>·</span>
+              {(company.domain || company.hq_country) && <span aria-hidden="true">·</span>}
               <span className="font-mono uppercase text-[11px]">Synced via {company.ats}</span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <div className="font-mono text-[13px] text-[#58697A] bg-[#F3F6F8] px-3 py-1.5 rounded border border-[#D8E0E6]">
             {jobs.length} open {jobs.length === 1 ? 'role' : 'roles'}
           </div>
