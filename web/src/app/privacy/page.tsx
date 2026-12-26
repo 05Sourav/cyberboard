@@ -25,7 +25,7 @@ export default function PrivacyPage() {
             <strong>Public Job Postings:</strong> We fetch job listings made publicly available by employers via Greenhouse, Lever, and Ashby APIs. We do not scrape behind authentication walls.
           </p>
           <p className="text-[#58697A] mt-2">
-            <strong>Aggregate Telemetry:</strong> When you click "Apply", our redirect router logs an anonymous counter (job id, timestamp, and referring country) so paying employers can receive accurate click reports. We do not store candidate IP addresses or identify candidates.
+            <strong>Apply-Click Logging:</strong> When you follow an &ldquo;Apply&rdquo; or job title link through <code>/go/</code>, we record the event type (<code>apply_click</code>), job ID, timestamp, approximate country (from hosting headers such as <code>x-vercel-ip-country</code> or <code>cf-ipcountry</code>), whether the request came from our site (<code>Referer</code> host check), browser fetch metadata (<code>Sec-Fetch-User</code> and <code>Sec-Fetch-Site</code>), a coarse browser/bot category, whether a short-lived client-side verification token was present, and the first 200 characters of your <code>User-Agent</code> header (stored for bot filtering and diagnostics). Requests identified as <code>HEAD</code>, prefetch/prerender, or cross-origin/no-cors requests without a referrer are skipped. We do not store IP addresses, names, or email addresses with apply clicks.
           </p>
           <p className="text-[#58697A] mt-2">
             <strong>Weekly Digest Emails:</strong> Email addresses submitted to our newsletter are used only to send the weekly digest, with an unsubscribe link included in every email.

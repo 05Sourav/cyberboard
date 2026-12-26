@@ -145,9 +145,9 @@ export function EmployersClientView({ activeJobCount, companyCount }: Props) {
                 <div className="w-8 h-8 rounded bg-[#EBF5FF] text-[#1B4F8F] flex items-center justify-center font-bold">
                   📊
                 </div>
-                <h3 className="text-[18px] font-semibold text-[#0F1F2A]">Weekly Telemetry</h3>
+                <h3 className="text-[18px] font-semibold text-[#0F1F2A]">Private Click Report</h3>
                 <p className="text-[13px] text-[#58697A] leading-normal">
-                  Private weekly performance report with verified impressions and apply clicks.
+                  Private report page showing apply-click counts during your promotion window.
                 </p>
               </div>
               <div className="font-mono text-[11px] text-[#58697A] pt-2 border-t border-[#D8E0E6]/50">
@@ -266,7 +266,7 @@ export function EmployersClientView({ activeJobCount, companyCount }: Props) {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="text-[#C2410C] font-bold">✓</span>
-                    <span>Weekly report with views, apply clicks, and CTR</span>
+                    <span>Private report page with apply-click counts</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="text-[#C2410C] font-bold">✓</span>
