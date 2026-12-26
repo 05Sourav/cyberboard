@@ -7,6 +7,7 @@ import {
   isPromotionActive,
   filterActivePromotions,
   attachActivePromotionsOnly,
+  seededShuffle,
 } from './promotions.ts'
 import type { Job, FilterState } from './types.ts'
 
@@ -309,4 +310,34 @@ test('promotion active window helpers: keep only starts_at <= now <= ends_at', (
   assert.deepEqual(pinnedJobs.map((j) => j.id), ['a1'])
   assert.deepEqual(regularJobs.map((j) => j.id), ['e1'])
   assert.equal(regularJobs[0].promotions?.length, 0)
+})
+
+test('seededShuffle: deterministic per seed, varies across seeds, does not mutate input, pins stable 3', () => {
+  const input = ['a', 'b', 'c', 'd', 'e', 'f']
+  const snapshot = [...input]
+
+  const r1 = seededShuffle(input, 0.42)
+  const r2 = seededShuffle(input, 0.42)
+  assert.deepEqual(r1, r2, 'Same seed must produce identical order')
+  assert.deepEqual(input, snapshot, 'Input array must not be mutated')
+  assert.notEqual(r1, input, 'Must return a new array')
+
+  const orders = new Set([0.11, 0.42, 0.73, 1, 2, 99].map((s) => seededShuffle(input, s).join(',')))
+  assert.ok(orders.size > 1, 'Different seeds should produce different orders')
+
+  const promotedJobs: Job[] = [
+    makeJob('1', 'comp-a', true),
+    makeJob('2', 'comp-b', true),
+    makeJob('3', 'comp-c', true),
+    makeJob('4', 'comp-d', true),
+    makeJob('5', 'comp-e', true),
+  ]
+  const p1 = partitionPromotedJobs(promotedJobs, (items) => seededShuffle(items, 0.42))
+  const p2 = partitionPromotedJobs(promotedJobs, (items) => seededShuffle(items, 0.42))
+  assert.equal(p1.pinnedJobs.length, 3)
+  assert.deepEqual(
+    p1.pinnedJobs.map((j) => j.id),
+    p2.pinnedJobs.map((j) => j.id),
+    'Same seed must always pin the same 3 promoted jobs'
+  )
 })

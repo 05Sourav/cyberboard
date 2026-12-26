@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { FilterState, Job } from '@/lib/types'
 import { parseFilters, serializeFilters, dedupeJobs, sortMostRecentJobs } from '@/lib/utils'
-import { partitionPromotedJobs, filterJobs, computeFacetedCounts } from '@/lib/promotions'
+import { partitionPromotedJobs, filterJobs, computeFacetedCounts, seededShuffle } from '@/lib/promotions'
 import { SearchBar } from '@/components/SearchBar'
 import { FilterSidebar } from '@/components/FilterSidebar'
 import { MobileFilterDrawer } from '@/components/MobileFilterDrawer'
@@ -147,12 +147,10 @@ export function JobsBoardClient({
     return sortMostRecentJobs(filtered, sortSeed)
   }, [filters, dedupedJobs, sortSeed])
 
-  // Apply promotion placement rules: max 3 pinned, random rotation, 1 per employer, overflow in regular list
+  // Apply promotion placement rules: max 3 pinned, deterministic seeded rotation per page load, 1 per employer, overflow in regular list
   const { pinnedJobs, regularJobs } = useMemo(() => {
-    return partitionPromotedJobs(filteredJobs, (items) => {
-      return [...items].sort(() => Math.random() - 0.5)
-    })
-  }, [filteredJobs])
+    return partitionPromotedJobs(filteredJobs, (items) => seededShuffle(items, sortSeed))
+  }, [filteredJobs, sortSeed])
 
   const visibleRegularJobs = regularJobs.slice(0, visibleCount)
   const remainingCount = Math.max(0, regularJobs.length - visibleCount)
