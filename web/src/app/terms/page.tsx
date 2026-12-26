@@ -29,7 +29,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-[20px] font-semibold text-[#0F1F2A] mb-2">3. For Employers</h2>
           <p className="text-[#58697A]">
-            Featured placements remain active for their stated term (30 days or 45 days). We guarantee genuine candidate exposure and weekly delivery of unadulterated click metrics. Refund requests are evaluated on a case-by-case basis if an unexpected service interruption occurs.
+            Featured placements remain active for their stated term (30 days or 45 days). Each placement includes a private report page showing apply-click counts recorded during the promotion window. Refund requests are evaluated on a case-by-case basis if an unexpected service interruption occurs.
           </p>
         </section>
 

@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       total > 0
         ? `Distribute verified cybersecurity roles directly to practitioners alongside ${total} open roles from ${companyCount} verified security teams.`
-        : 'Distribute verified cybersecurity roles directly to active practitioners. Priority placement, weekly telemetry reports, and direct ATS application links.',
+        : 'Distribute cybersecurity roles directly to active practitioners. Priority placement, a private apply-click report page, and direct ATS application links.',
   }
 }
 
