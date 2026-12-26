@@ -30,21 +30,27 @@ export default async function AdminPage() {
       .range(from, to)
   )
 
-  // 1b. Count companies with at least 1 active job
-  const activeJobCompanies = await fetchAllPages<{ company_id: string }>((from, to) =>
+  // 1b. Fetch active jobs for employer count & promotion selector
+  const activeJobs = await fetchAllPages<{
+    id: string
+    company_id: string
+    title: string
+    location: string | null
+  }>((from, to) =>
     supabase
       .from('jobs')
-      .select('company_id')
+      .select('id, company_id, title, location')
       .eq('status', 'active')
+      .order('title', { ascending: true })
       .order('id', { ascending: true })
       .range(from, to)
   )
-  const companiesWithActiveJobs = new Set(activeJobCompanies.map((j) => j.company_id)).size
+  const companiesWithActiveJobs = new Set(activeJobs.map((j) => j.company_id)).size
 
-  // 2. Fetch promotions
+  // 2. Fetch promotions (admin server-only query)
   const { data: promotions } = await supabase
     .from('promotions')
-    .select('id, tier, highlight, starts_at, ends_at, report_token, companies(name)')
+    .select('id, company_id, job_id, tier, highlight, starts_at, ends_at, price_cents, currency, contact_email, notes, report_token, companies(name), jobs(title)')
     .order('starts_at', { ascending: false })
 
   // 3. Fetch pending removals
@@ -65,6 +71,7 @@ export default async function AdminPage() {
     <AdminDashboardClient
       adminEmail={auth.email || 'Admin'}
       companies={companies}
+      activeJobs={activeJobs}
       companiesWithActiveJobs={companiesWithActiveJobs}
       promotions={promotions || []}
       removals={removals || []}
