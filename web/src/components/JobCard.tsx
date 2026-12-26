@@ -5,6 +5,7 @@ import { formatSalary, timeAgo, isNew } from '@/lib/utils'
 import { LAUNCH_DATE } from '@/config/site'
 import { CompanyLogo } from '@/components/CompanyLogo'
 import { ApplyLink } from '@/components/ApplyLink'
+import { filterActivePromotions } from '@/lib/promotions'
 
 interface JobCardProps {
   job: Job
@@ -12,8 +13,9 @@ interface JobCardProps {
 }
 
 export function JobCard({ job, isFeatured }: JobCardProps) {
-  const promo = job.promotions?.[0]
-  const isSuperFeatured = promo?.tier === 'featured_plus' || promo?.highlight || isFeatured
+  const promo = filterActivePromotions(job.promotions)[0]
+  const hasPromotion = Boolean(promo || isFeatured)
+  const isSuperFeatured = Boolean(promo?.tier === 'featured_plus' || promo?.highlight || isFeatured)
   const salaryBadge = formatSalary(
     job.salary_min,
     job.salary_max,
@@ -53,7 +55,11 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
           {/* Job title & link */}
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-[16px] leading-snug md:leading-normal font-semibold text-[#0F1F2A] hover:text-[#1B4F8F] transition-colors line-clamp-2 md:line-clamp-none md:truncate">
-              <ApplyLink jobId={job.id} companySlug={job.companies?.slug || ''}>
+              <ApplyLink
+                jobId={job.id}
+                companySlug={job.companies?.slug || ''}
+                sponsored={hasPromotion}
+              >
                 {job.title}
               </ApplyLink>
             </h3>
@@ -104,12 +110,12 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
             )}
 
             {/* Badges */}
-            {isSuperFeatured && (
+            {hasPromotion && (
               <span className="order-first md:order-none font-mono text-[10px] tracking-normal md:tracking-wider px-1.5 py-0.5 rounded bg-[#FFF4EC] text-[#C2410C] border border-[#FCD9BD] font-semibold uppercase">
                 FEATURED
               </span>
             )}
-            {isJobNew && !isSuperFeatured && (
+            {isJobNew && !hasPromotion && (
               <span className="order-first md:order-none font-mono text-[10px] tracking-normal md:tracking-wider px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1B4F8F] font-semibold uppercase">
                 NEW
               </span>
@@ -139,6 +145,7 @@ export function JobCard({ job, isFeatured }: JobCardProps) {
         <ApplyLink
           jobId={job.id}
           companySlug={job.companies?.slug || ''}
+          sponsored={hasPromotion}
           className="bg-[#1B4F8F] text-white px-3 py-1.5 min-h-[36px] md:min-h-0 md:px-4 md:py-2 rounded-[4px] text-[13px] md:text-[14px] font-medium hover:bg-[#153e70] transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shadow-sm"
         >
           <span>Apply</span>

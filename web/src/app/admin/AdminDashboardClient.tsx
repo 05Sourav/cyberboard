@@ -2,6 +2,7 @@
 
 import React, { useState, useTransition } from 'react'
 import { toggleCompanyBlockAction, resolveRemovalRequestAction, signOutAdminAction } from './actions'
+import { filterActivePromotions } from '@/lib/promotions'
 
 interface Props {
   adminEmail: string
@@ -53,6 +54,8 @@ export function AdminDashboardClient({
       }
     })
   }
+
+  const activePromotionsCount = filterActivePromotions(promotions).length
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-col gap-6">
@@ -113,7 +116,7 @@ export function AdminDashboardClient({
             </div>
             <div className="bg-white border border-[#D8E0E6] rounded-xl p-5">
               <div className="text-[12px] font-mono uppercase text-[#58697A] mb-1">Active Promotions</div>
-              <div className="text-[28px] font-bold text-[#C2410C]">{promotions.length}</div>
+              <div className="text-[28px] font-bold text-[#C2410C]">{activePromotionsCount}</div>
               <div className="text-[12px] text-[#58697A] mt-1">Paid sponsored slots</div>
             </div>
             <div className="bg-white border border-[#D8E0E6] rounded-xl p-5">

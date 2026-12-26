@@ -7,6 +7,7 @@ import { JobCard } from '@/components/JobCard'
 import { CompanyLogo } from '@/components/CompanyLogo'
 import { BrowseLinks } from '@/components/BrowseLinks'
 import { dedupeJobs } from '@/lib/utils'
+import { attachActivePromotionsOnly } from '@/lib/promotions'
 import { Job } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -90,10 +91,10 @@ export default async function CompanyPage({ params }: Props) {
     return { data: data as Record<string, unknown>[] | null, error }
   })
 
-  const jobs: Job[] = dedupeJobs(rawJobs.map((j) => ({
+  const jobs: Job[] = attachActivePromotionsOnly(dedupeJobs(rawJobs.map((j) => ({
     ...j,
     companies: company,
-  })) as unknown as Job[])
+  })) as unknown as Job[]))
 
   return (
     <>

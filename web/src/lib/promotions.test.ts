@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { partitionPromotedJobs, filterJobs, computeFacetedCounts } from './promotions.ts'
+import {
+  partitionPromotedJobs,
+  filterJobs,
+  computeFacetedCounts,
+  isPromotionActive,
+  filterActivePromotions,
+  attachActivePromotionsOnly,
+} from './promotions.ts'
 import type { Job, FilterState } from './types.ts'
 
 function makeJob(id: string, companySlug: string, isPromoted = false, overrides: Partial<Job> = {}): Job {
@@ -241,4 +248,65 @@ test('computeFacetedCounts: excludes own group selection, dedupes, and respects 
   assert.equal(zeroFaceted.sidebar['salary_disclosed'], 0)
   assert.equal(zeroFaceted.sidebar['posted_'], 0)
   assert.equal(zeroFaceted.countryTotal, 0)
+})
+
+test('promotion active window helpers: keep only starts_at <= now <= ends_at', () => {
+  const now = Date.UTC(2026, 11, 26, 12, 0, 0)
+  const iso = (offsetMs: number) => new Date(now + offsetMs).toISOString()
+  const hour = 3600 * 1000
+
+  const basePromo = {
+    company_id: 'comp-a',
+    job_id: 'j1',
+    price_cents: 19900,
+    currency: 'USD',
+    notes: null,
+    contact_email: null,
+    report_token: 'tok',
+  }
+  const active = {
+    ...basePromo,
+    id: 'p-active',
+    tier: 'featured' as const,
+    highlight: false,
+    starts_at: iso(-2 * hour),
+    ends_at: iso(2 * hour),
+  }
+  const expired = {
+    ...basePromo,
+    id: 'p-expired',
+    tier: 'featured_plus' as const,
+    highlight: true,
+    starts_at: iso(-48 * hour),
+    ends_at: iso(-1 * hour),
+  }
+  const scheduled = {
+    ...basePromo,
+    id: 'p-future',
+    tier: 'featured' as const,
+    highlight: false,
+    starts_at: iso(1 * hour),
+    ends_at: iso(48 * hour),
+  }
+
+  assert.equal(isPromotionActive(active, now), true)
+  assert.equal(isPromotionActive(expired, now), false)
+  assert.equal(isPromotionActive(scheduled, now), false)
+  assert.deepEqual(
+    filterActivePromotions([active, expired, scheduled], now).map((p) => p.id),
+    ['p-active']
+  )
+
+  const jobWithExpired = { ...makeJob('e1', 'comp-a', false), promotions: [expired] }
+  const jobWithActive = { ...makeJob('a1', 'comp-b', false), promotions: [active, scheduled] }
+
+  const sanitized = attachActivePromotionsOnly([jobWithExpired, jobWithActive], now)
+  assert.equal(sanitized[0].promotions?.length, 0)
+  assert.deepEqual(sanitized[1].promotions?.map((p) => p.id), ['p-active'])
+
+  // partitionPromotedJobs must also ignore expired/scheduled promotions even if cached
+  const { pinnedJobs, regularJobs } = partitionPromotedJobs([jobWithExpired, jobWithActive], undefined, now)
+  assert.deepEqual(pinnedJobs.map((j) => j.id), ['a1'])
+  assert.deepEqual(regularJobs.map((j) => j.id), ['e1'])
+  assert.equal(regularJobs[0].promotions?.length, 0)
 })
