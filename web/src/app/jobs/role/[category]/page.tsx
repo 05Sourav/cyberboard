@@ -3,9 +3,10 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { createServerClient, fetchAllPages } from '@/lib/supabase'
 import { JobCard } from '@/components/JobCard'
+import { FeaturedBlock } from '@/components/FeaturedBlock'
 import { BrowseLinks } from '@/components/BrowseLinks'
 import { dedupeJobs } from '@/lib/utils'
-import { attachActivePromotionsOnly } from '@/lib/promotions'
+import { attachActivePromotionsOnly, partitionPromotedJobs } from '@/lib/promotions'
 import { ALL_CATEGORIES, Job } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -70,6 +71,9 @@ export default async function CategoryJobsPage({ params }: Props) {
   })
 
   const jobs: Job[] = attachActivePromotionsOnly(dedupeJobs(rawJobs))
+  const { pinnedJobs, regularJobs } = partitionPromotedJobs(jobs, (items) =>
+    [...items].sort(() => Math.random() - 0.5)
+  )
 
   return (
     <>
@@ -102,6 +106,8 @@ export default async function CategoryJobsPage({ params }: Props) {
         </div>
       </div>
 
+      <FeaturedBlock jobs={pinnedJobs} />
+
       <div className="space-y-2">
         {jobs.length === 0 ? (
           <div className="bg-white border border-[#D8E0E6] rounded-xl p-8 text-center text-[#58697A]">
@@ -111,7 +117,7 @@ export default async function CategoryJobsPage({ params }: Props) {
             </Link>
           </div>
         ) : (
-          jobs.map((job) => <JobCard key={job.id} job={job} />)
+          regularJobs.map((job) => <JobCard key={job.id} job={job} />)
         )}
       </div>
     </div>
