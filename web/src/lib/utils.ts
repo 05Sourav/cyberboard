@@ -300,7 +300,7 @@ export function dedupeJobs<
     company?: string
   }
 >(jobs: T[]): T[] {
-  const seen = new Set<string>()
+  const seenIndex = new Map<string, number>()
   const result: T[] = []
 
   for (const job of jobs) {
@@ -309,9 +309,16 @@ export function dedupeJobs<
     const loc = normalizeLocationForDedupe(job.location)
     const key = `${comp}|${title}|${loc}`
 
-    if (!seen.has(key)) {
-      seen.add(key)
+    const existingIdx = seenIndex.get(key)
+    if (existingIdx === undefined) {
+      seenIndex.set(key, result.length)
       result.push(job)
+    } else {
+      const existingPromos = (result[existingIdx] as { promotions?: unknown[] }).promotions?.length ?? 0
+      const currentPromos = (job as { promotions?: unknown[] }).promotions?.length ?? 0
+      if (existingPromos === 0 && currentPromos > 0) {
+        result[existingIdx] = job
+      }
     }
   }
 

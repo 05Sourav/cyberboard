@@ -176,6 +176,60 @@ test('dedupeJobs: collapses Indian city aliases (Bangalore/Bengaluru, Gurgaon/Gu
   assert.equal(deduped.length, 2)
 })
 
+test('dedupeJobs: preserves promotions on duplicate rows without reordering', () => {
+  const ts = '2026-11-22T15:39:58Z'
+  const promoA = [
+    {
+      id: 'p1',
+      company_id: 'comp-a',
+      job_id: '2',
+      tier: 'featured' as const,
+      highlight: false,
+      starts_at: ts,
+      ends_at: ts,
+      price_cents: 19900,
+      currency: 'USD',
+      notes: null,
+      contact_email: null,
+      report_token: 'tok-1',
+    },
+  ]
+  const promoB = [{ ...promoA[0], id: 'p2', job_id: '1' }]
+
+  // (a) duplicates with no promotions keep first row, same order, same length
+  const noPromo = dedupeJobs([
+    { ...makeJob('1', 'comp-a', ts), title: 'Sec Eng', location: 'Remote' },
+    { ...makeJob('2', 'comp-b', ts), title: 'SOC Analyst', location: 'Remote' },
+    { ...makeJob('3', 'comp-a', ts), title: 'Sec Eng', location: 'Remote' },
+  ])
+  assert.deepEqual(noPromo.map((j) => j.id), ['1', '2'])
+
+  // (b) promoted duplicate later replaces earlier unpromoted one in place (at index 0)
+  const laterPromoted = dedupeJobs([
+    { ...makeJob('1', 'comp-a', ts), title: 'Sec Eng', location: 'Remote', promotions: [] },
+    { ...makeJob('2', 'comp-b', ts), title: 'SOC Analyst', location: 'Remote' },
+    { ...makeJob('3', 'comp-a', ts), title: 'Sec Eng', location: 'Remote', promotions: promoA },
+  ])
+  assert.deepEqual(laterPromoted.map((j) => j.id), ['3', '2'])
+  assert.equal(laterPromoted[0].promotions?.length, 1)
+
+  // (c) if both are promoted, the first is kept
+  const bothPromoted = dedupeJobs([
+    { ...makeJob('1', 'comp-a', ts), title: 'Sec Eng', location: 'Remote', promotions: promoB },
+    { ...makeJob('2', 'comp-a', ts), title: 'Sec Eng', location: 'Remote', promotions: promoA },
+  ])
+  assert.deepEqual(bothPromoted.map((j) => j.id), ['1'])
+  assert.equal(bothPromoted[0].promotions?.[0].id, 'p2')
+
+  // (d) different keys are untouched
+  const distinct = dedupeJobs([
+    { ...makeJob('1', 'comp-a', ts), title: 'Sec Eng', location: 'Austin, TX' },
+    { ...makeJob('2', 'comp-a', ts), title: 'Sec Eng', location: 'New York, NY' },
+    { ...makeJob('3', 'comp-b', ts), title: 'Sec Eng', location: 'Austin, TX' },
+  ])
+  assert.deepEqual(distinct.map((j) => j.id), ['1', '2', '3'])
+})
+
 test('fetchAllPages: paginates across multiple chunks until fewer than chunkSize rows return', async () => {
   const totalRows = 2500
   const calls: Array<[number, number]> = []
