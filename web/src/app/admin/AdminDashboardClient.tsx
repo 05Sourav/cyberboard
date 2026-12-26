@@ -68,6 +68,7 @@ export function AdminDashboardClient({
   const [promoSuccess, setPromoSuccess] = useState<string | null>(null)
   const [extendingId, setExtendingId] = useState<string | null>(null)
   const [extendEndsAt, setExtendEndsAt] = useState('')
+  const [rowError, setRowError] = useState<{ id: string; message: string } | null>(null)
   const [copiedTokenId, setCopiedTokenId] = useState<string | null>(null)
 
   const jobsForSelectedCompany = promoCompanyId
@@ -104,12 +105,11 @@ export function AdminDashboardClient({
   }
 
   const handleExtendPromotion = (promotionId: string) => {
-    setPromoError(null)
-    setPromoSuccess(null)
+    setRowError(null)
     startTransition(async () => {
       const res = await extendPromotionAction(promotionId, extendEndsAt)
       if (!res.ok) {
-        setPromoError(res.error)
+        setRowError({ id: promotionId, message: res.error })
         return
       }
       setPromotions((prev) => prev.map((p) => (p.id === promotionId ? res.promotion : p)))
@@ -120,12 +120,11 @@ export function AdminDashboardClient({
   }
 
   const handleEndPromotion = (promotionId: string) => {
-    setPromoError(null)
-    setPromoSuccess(null)
+    setRowError(null)
     startTransition(async () => {
       const res = await endPromotionAction(promotionId)
       if (!res.ok) {
-        setPromoError(res.error)
+        setRowError({ id: promotionId, message: res.error })
         return
       }
       setPromotions((prev) => prev.map((p) => (p.id === promotionId ? res.promotion : p)))
@@ -565,6 +564,7 @@ export function AdminDashboardClient({
                             type="button"
                             disabled={isPending}
                             onClick={() => {
+                              setRowError((prev) => (prev?.id === p.id ? null : prev))
                               setExtendingId(extendingId === p.id ? null : p.id)
                               setExtendEndsAt(toIstDateTimeLocalValue(addDaysIso(p.ends_at, 7)))
                             }}
@@ -584,6 +584,12 @@ export function AdminDashboardClient({
                           )}
                         </div>
                       </div>
+
+                      {rowError && rowError.id === p.id && (
+                        <div className="text-[12px] text-[#991B1B] bg-[#FDF2F2] border border-[#FECACA] rounded-lg px-3 py-2">
+                          {rowError.message}
+                        </div>
+                      )}
 
                       {extendingId === p.id && (
                         <div className="flex flex-wrap items-center gap-2 bg-[#F8FAFC] border border-[#D8E0E6] rounded-lg p-3">
