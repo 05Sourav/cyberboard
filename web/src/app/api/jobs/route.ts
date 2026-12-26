@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient, isSupabaseConfigured } from '@/lib/supabase'
 import { computeBoardStats } from '@/lib/utils'
 import { getActiveJobBoardData, JOB_CARD_SELECT } from '@/lib/jobs-data'
+import { attachActivePromotionsOnly } from '@/lib/promotions'
 import { Job } from '@/lib/types'
 
 const CACHE_HEADERS = {
@@ -104,7 +105,7 @@ export async function GET(request: NextRequest) {
         from += CHUNK
       }
 
-      const stats = computeBoardStats(allData)
+      const stats = computeBoardStats(attachActivePromotionsOnly(allData))
 
       return NextResponse.json(
         {

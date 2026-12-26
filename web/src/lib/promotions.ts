@@ -203,18 +203,70 @@ export function computeFacetedCounts(
  * - Overflow promoted jobs stay in the normal list with their Featured label.
  * - Pinned jobs must not be duplicated in the normal list.
  */
+export interface PromotionWindow {
+  starts_at: string
+  ends_at: string
+}
+
+/**
+ * Return true only when starts_at <= nowMs <= ends_at.
+ */
+export function isPromotionActive(
+  promo: PromotionWindow | null | undefined,
+  nowMs: number = Date.now()
+): boolean {
+  if (!promo?.starts_at || !promo?.ends_at) return false
+  const startMs = new Date(promo.starts_at).getTime()
+  const endMs = new Date(promo.ends_at).getTime()
+  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return false
+  return startMs <= nowMs && nowMs <= endMs
+}
+
+/**
+ * Keep only promotions active at nowMs (starts_at <= nowMs <= ends_at).
+ */
+export function filterActivePromotions<T extends PromotionWindow>(
+  promotions: T[] | null | undefined,
+  nowMs: number = Date.now()
+): T[] {
+  if (!Array.isArray(promotions) || promotions.length === 0) return []
+  return promotions.filter((p) => isPromotionActive(p, nowMs))
+}
+
+/**
+ * Return a new job list where each job's promotions array contains only currently active rows.
+ */
+export function attachActivePromotionsOnly<T extends { promotions?: Job['promotions'] }>(
+  jobs: T[],
+  nowMs: number = Date.now()
+): T[] {
+  return jobs.map((job) => {
+    const active = filterActivePromotions(job.promotions, nowMs)
+    if (active.length === (job.promotions?.length || 0)) return job
+    return { ...job, promotions: active }
+  })
+}
+
 export function partitionPromotedJobs(
   matchingJobs: Job[],
-  shuffleFn?: (items: Job[]) => Job[]
+  shuffleFn?: (items: Job[]) => Job[],
+  nowMs: number = Date.now()
 ): PartitionedJobs {
   const promotedMatches: Job[] = []
   const organicJobs: Job[] = []
 
   for (const job of matchingJobs) {
-    if (job.promotions && job.promotions.length > 0) {
-      promotedMatches.push(job)
+    const activePromos = filterActivePromotions(job.promotions, nowMs)
+    if (activePromos.length > 0) {
+      promotedMatches.push(
+        activePromos.length === (job.promotions?.length || 0)
+          ? job
+          : { ...job, promotions: activePromos }
+      )
     } else {
-      organicJobs.push(job)
+      organicJobs.push(
+        job.promotions && job.promotions.length > 0 ? { ...job, promotions: [] } : job
+      )
     }
   }
 

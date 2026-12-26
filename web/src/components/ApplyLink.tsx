@@ -6,11 +6,18 @@ import { makeClickToken } from '@/lib/click-token'
 interface ApplyLinkProps {
   jobId: string
   companySlug: string
+  sponsored?: boolean
   className?: string
   children: React.ReactNode
 }
 
-export function ApplyLink({ jobId, companySlug, className, children }: ApplyLinkProps) {
+export function ApplyLink({
+  jobId,
+  companySlug,
+  sponsored = false,
+  className,
+  children,
+}: ApplyLinkProps) {
   const baseHref = `/go/${jobId}`
 
   const attachToken = (el: HTMLAnchorElement) => {
@@ -45,7 +52,7 @@ export function ApplyLink({ jobId, companySlug, className, children }: ApplyLink
     <a
       href={baseHref}
       target="_blank"
-      rel="nofollow noopener"
+      rel={sponsored ? 'nofollow noopener sponsored' : 'nofollow noopener'}
       data-umami-event="apply_click"
       data-umami-event-company={companySlug}
       className={className}

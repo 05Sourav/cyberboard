@@ -5,6 +5,7 @@ import { createServerClient, fetchAllPages } from '@/lib/supabase'
 import { JobCard } from '@/components/JobCard'
 import { BrowseLinks } from '@/components/BrowseLinks'
 import { dedupeJobs } from '@/lib/utils'
+import { attachActivePromotionsOnly } from '@/lib/promotions'
 import { ALL_CATEGORIES, Job } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -68,7 +69,7 @@ export default async function CategoryJobsPage({ params }: Props) {
     return { data: data as unknown as Job[] | null, error }
   })
 
-  const jobs: Job[] = dedupeJobs(rawJobs)
+  const jobs: Job[] = attachActivePromotionsOnly(dedupeJobs(rawJobs))
 
   return (
     <>

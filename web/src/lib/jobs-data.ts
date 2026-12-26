@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import { createServerClient, fetchAllPages, isSupabaseConfigured } from './supabase'
 import { computeBoardStats, BoardStats } from './utils'
+import { attachActivePromotionsOnly } from './promotions'
 import { Job } from './types'
 
 export const JOB_CARD_SELECT =
@@ -25,7 +26,7 @@ async function fetchUncachedActiveJobs(): Promise<BoardStats<Job>> {
       return { data: data as unknown as Job[] | null, error }
     })
 
-    return computeBoardStats(allData)
+    return computeBoardStats(attachActivePromotionsOnly(allData))
   } catch (e) {
     console.warn('Supabase query failed in getActiveJobBoardData:', e)
     return { jobs: [], total: 0, companyCount: 0, countryCounts: {} }
